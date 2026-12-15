@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#edf0e8">
+  <meta name="vanta-net" content="https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.net.min.js">
+  <title>Sai Likith — AI & Software Developer</title>
+  <meta name="description" content="Pratap Veera Sai Likith — Computer Science student at VIT Vellore building AI agents, full-stack applications, and interactive experiences.">
+  <meta property="og:title" content="Sai Likith — Ideas into impact."><meta property="og:description" content="Explore AI, software, and the work of Pratap Veera Sai Likith.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/brier-bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/vendor/lenis.css">
+  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="cinematic.css">
+  <script defer src="assets/vendor/gsap.min.js"></script>
+  <script defer src="assets/vendor/ScrollTrigger.min.js"></script>
+  <script defer src="assets/vendor/lenis.min.js"></script>
+  <script type="module" src="app.js"></script>
+<script defer src="page-controls.js"></script>
+</head>
+<body>
+  <div id="intro" hidden><canvas aria-hidden="true"></canvas><div><span>SAI LIKITH &nbsp; / &nbsp; PORTFOLIO</span><button>Skip intro ↗</button></div><i></i></div>
+  <canvas id="experience-canvas" aria-hidden="true"></canvas>
+  <a class="skip-link" href="#about">Skip to content</a>
+  <div class="scroll-progress" aria-hidden="true"></div>
+  <header class="site-header">
+    <a href="#home" class="wordmark" aria-label="Sai Likith home">SL<span>↗</span></a>
+    <nav class="desktop-nav" aria-label="Main navigation"><a href="#about">About</a><a href="#work">Work <sup>04</sup></a><a href="#skills">Skills</a><a href="#journey">Journey</a><a href="#contact">Contact</a><a href="#game">Play ↗</a></nav>
+    <div class="header-actions"><button data-music aria-pressed="true" aria-label="Mute music"><i aria-hidden="true"></i><span>Music on</span></button><button class="motion-toggle" aria-label="Pause animations" aria-pressed="false"><span class="motion-icon">◉</span><span class="motion-label">Motion on</span></button><a class="resume-link" href="resume.html" target="_blank" rel="noopener">Résumé <span>↗</span></a><button class="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span></button></div>
+  </header>
+  <nav id="mobile-menu" class="mobile-menu" aria-label="Mobile navigation" hidden><a href="#about">About <span>01</span></a><a href="#work">Work <span>02</span></a><a href="#journey">Journey <span>03</span></a><a href="#contact">Contact <span>04</span></a><a href="#game">Play <span>05</span></a><a href="resume.html" target="_blank" rel="noopener">Résumé ↗</a></nav>
+  <div id="sound-dock" hidden><button data-music aria-pressed="true" aria-label="Mute music"><i aria-hidden="true"></i><span>Music on</span></button></div>
+  <main>
+    <section id="home" class="hero" aria-labelledby="hero-title">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="hero-topline"><span class="eyebrow"><i></i> THE PORTFOLIO OF</span><span class="hero-coordinates">VIT VELLORE, INDIA<br>CSE · INFORMATION SECURITY</span></div>
+      <div class="halo" aria-hidden="true"></div>
+      <h1 id="hero-title" class="hero-title" aria-label="Sai Likith"><canvas aria-hidden="true"></canvas><span>SAI LIKITH</span></h1>
+      <div class="portrait-wrap"><div class="portrait-half"><img class="portrait" src="assets/portrait-cutout.png" alt="Waist-up portrait of Pratap Veera Sai Likith" fetchpriority="high" width="866" height="1815"></div></div>
+      <div class="hero-intro"><span class="eyebrow">AI & SOFTWARE DEVELOPER</span><p>I build AI agents and<br>full-stack applications.</p><a class="pill dark-pill" href="#work">Explore my work <span>↘</span></a></div>
+      <div class="hero-note"><span class="status-dot"></span><span>OPEN TO OPPORTUNITIES<br><b>Let’s make something matter.</b></span></div>
+      <div class="hero-bottom"><a href="#particle-story" class="scroll-cue"><span>↓</span> SCROLL TO EXPLORE</a><span>PRATAP VEERA SAI LIKITH</span><span class="edition">PORTFOLIO / 2026</span></div>
+      <span class="hero-side" aria-hidden="true">PRATAP VEERA SAI LIKITH</span>
+    </section>
+    <div class="marquee" aria-hidden="true"><div class="marquee-track"><span>IDEAS INTO IMPACT <b>✳</b> BUILT WITH INTENT <b>✳</b> ALWAYS IN MOTION <b>✳</b></span><span>IDEAS INTO IMPACT <b>✳</b> BUILT WITH INTENT <b>✳</b> ALWAYS IN MOTION <b>✳</b></span></div></div>
+    <section id="particle-story" class="particle-story" aria-labelledby="particle-title">
+      <div class="particle-sticky">
+        <div id="network" aria-hidden="true"></div><div class="particle-grid" aria-hidden="true"></div>
+        <div class="particle-top"><span class="eyebrow">00 / AT A GLANCE</span><span class="particle-instruction">SCROLL THROUGH HIGHLIGHTS ↓</span></div>
+        <div class="impact-layout">
+          <div class="impact-visual"><div id="particle-canvas" class="world-view" data-world="particles" aria-hidden="true"></div><div class="particle-fallback" aria-hidden="true">1,447</div></div>
+          <div class="impact-copy"><h2 id="particle-title">By the numbers</h2>
+            <span id="particle-phase"></span><h3 id="particle-caption">Unit tests across 49 suites</h3>
+            <p id="particle-description">I tested quotation parsing, supplier comparisons and access controls for the manufacturing platform.</p>
+            <div id="highlight-link"></div>
+          </div>
+        </div>
+        <nav class="particle-nav world-tabs" aria-label="Highlights"><button data-form="0">Testing</button><button data-form="1">AI tools</button><button data-form="2">Practice</button><button data-form="3">Education</button></nav>
+        <div class="particle-progress" aria-hidden="true"><i></i></div>
+      </div>
+    </section>
+    <section id="about" class="about section-dark">
+      <div class="section-kicker reveal"><span>01 / THE MINDSET</span><span>A LITTLE ABOUT ME ↙</span></div>
+      <div class="about-layout">
+        <div class="about-copy"><h2 class="display reveal">CURIOUS BY<br>NATURE.<br><span>BUILDER</span><br>BY CHOICE.</h2><div class="about-body reveal"><span class="little-cross">✳</span><div><p>I’m <strong>Pratap Veera Sai Likith</strong>, a Computer Science undergraduate at VIT Vellore, specialising in Information Security. I’m pursuing my B.Tech from 2024 to 2028, with a current CGPA of 8.9/10.</p><p>My work brings together AI agents, full-stack engineering, and real-time applications. I build with Python, JavaScript, React, and LangChain, and take projects from data ingestion and authentication to interactive interfaces and cloud deployment.</p><p>Right now, I’m building an <strong>AI Manufacturing RFQ Intelligence Platform</strong>: a system that reads supplier quotations, compares them, and helps teams make clearer procurement decisions.</p><p>Beyond building products, I’ve solved 200+ LeetCode problems, earned the AWS Cloud Practitioner certification, and co-authored research on cybersecurity threats and AI-based detection.</p></div></div></div>
+        <div class="core-area"><div class="core-orbit-label">EXPERIMENT. LEARN. BUILD. REPEAT.</div><div id="core-view" class="world-view" data-world="about" role="img" aria-label="Floating glass panels representing education, AI, security, and software engineering"><span class="view-fallback">AI · CODE · SECURITY</span></div><span class="core-caption"><span class="status-dot"></span> A MIND THAT NEVER STANDS STILL</span><span class="core-index">[ FIG. 01 — CONNECTED THINKING ]</span></div>
+      </div>
+      <div class="about-focus"><div class="focus-heading reveal"><span class="eyebrow">WHAT I BRING TO THE TABLE</span><h3>Different skills.<br>One connected approach.</h3></div><div class="focus-grid">
+        <article class="focus-card hover-depth reveal"><span class="focus-icon">✳</span><span class="focus-index">01 / INTELLIGENCE</span><h4>AI that takes action.</h4><p>Tool-calling agents with LangChain and Ollama. OCR pipelines that turn documents into structured data. LLM workflows connected to practical tasks.</p><span class="focus-foot">PYTHON · AGENTS · AUTOMATION</span></article>
+        <article class="focus-card hover-depth reveal"><span class="focus-icon">⌘</span><span class="focus-index">02 / ENGINEERING</span><h4>From API to interface.</h4><p>Role-based applications, real-time Firebase updates, interactive 3D CAD viewing, and AWS deployment. Full-stack work that connects the pieces.</p><span class="focus-foot">REACT · NODE.JS · THREE.JS · AWS</span></article>
+        <article class="focus-card hover-depth reveal"><span class="focus-icon">◇</span><span class="focus-index">03 / RELIABILITY</span><h4>Built with care.</h4><p>Authentication, audit trails, validation, and HTTP-level authorisation tests. My RFQ platform includes 1,447 unit tests across 49 suites.</p><span class="focus-foot">SECURITY · TESTING · SYSTEMS</span></article>
+      </div></div>
+    </section>
+    <section id="work" class="world-chapter work-world" aria-labelledby="work-title">
+      <div class="chapter-sticky">
+        <div class="section-kicker"><span>02 / SELECTED WORLDS</span><span>SCROLL TO ORBIT · SELECT TO EXPLORE</span></div>
+        <div class="gallery-layout"><div class="gallery-copy"><span class="chapter-number" id="gallery-number">01 / 04</span><h2 id="work-title">Selected work</h2><div class="gallery-description"><span id="gallery-category">AI + FULL STACK</span><h3 id="gallery-title">Intelligence for every quotation.</h3><p id="gallery-summary">An AI procurement platform that turns supplier documents into clear comparisons.</p><div class="project-tags" id="gallery-tags"><span>REACT</span><span>LLMs</span><span>AWS</span></div><button class="pill dark-pill portal-trigger" data-open-project="rfq">Enter project <span>↗</span></button></div></div><div class="gallery-visual"><div class="world-view" data-world="gallery" role="img" aria-label="Rotating gallery of four miniature project worlds"><span class="view-fallback">RFQ · SHUTTLE · DSA · AI AGENT</span></div><span class="scene-annotation">SELECT A MODEL TO OPEN THE PROJECT</span></div></div>
+        <nav class="world-tabs" aria-label="Choose a project world"><button data-project-select="rfq" aria-pressed="true"><span>01</span> RFQ INTELLIGENCE</button><button data-project-select="shuttle" aria-pressed="false"><span>02</span> SHUTTLE TRACKER</button><button data-project-select="dsa" aria-pressed="false"><span>03</span> DSA MAPPER</button><button data-project-select="agent" aria-pressed="false"><span>04</span> COLLEGE ASSISTANT</button></nav><div class="chapter-progress" aria-hidden="true"><i></i></div>
+      </div>
+    </section>
+    <section id="architecture" class="world-chapter architecture-world section-dark" aria-labelledby="architecture-title">
+      <div class="chapter-sticky">
+        <div class="section-kicker"><span>03 / UNDER THE SURFACE</span><span>SCROLL TO SEPARATE THE LAYERS</span></div>
+        <div class="architecture-heading"><h2 id="architecture-title">System architecture</h2><p>Select a project to explore how its layers work together.</p></div>
+        <div class="architecture-layout"><div class="world-view" data-world="architecture" role="img" aria-label="Four layers of the selected application"><span class="view-fallback">INTERFACE → SERVICES → DATA → INTELLIGENCE</span></div><div class="layer-descriptions" id="layer-descriptions"></div></div>
+        <div class="architecture-bottom"><label>EXPLORE A SYSTEM <select id="architecture-project" aria-label="Project architecture"><option value="rfq">RFQ Intelligence Platform</option><option value="shuttle">VIT Shuttle Tracker</option><option value="dsa">DSA Dependency Mapper</option><option value="agent">Smart College Assistant</option></select></label><button class="text-link" data-open-project="rfq" id="architecture-details">Read the case study ↗</button></div>
+        <div class="pipeline" aria-label="RFQ document processing workflow"><div><span>01</span> INGEST</div><i>→</i><div><span>02</span> EXTRACT</div><i>→</i><div><span>03</span> VALIDATE</div><i>→</i><div><span>04</span> COMPARE</div><i>→</i><div><span>05</span> ANALYSE</div></div><div class="chapter-progress" aria-hidden="true"><i></i></div>
+      </div>
+    </section>
+    <section id="skills" class="world-chapter skills-world section-dark" aria-labelledby="skills-title">
+      <div class="chapter-sticky">
+        <div class="section-kicker"><span>04 / TOOLKIT</span><span>SELECT A KEY TO EXPLORE</span></div>
+        <div class="skills-layout"><div class="skills-world-copy"><h2 id="skills-title">Technical skills</h2><p id="skill-category-description">Languages I use to turn ideas into working software.</p><div class="skill-picker" id="skill-picker"></div><div class="skill-proof"><span class="eyebrow" id="skill-proof-label">SELECT A TECHNOLOGY</span><h3 id="skill-proof-title">See where I’ve used it.</h3><div id="skill-proof-links"></div></div></div><div class="world-view" data-world="skills" role="img" aria-label="Interactive keyboard for selecting a technology"><span class="view-fallback">LANGUAGES · AI · WEB · CLOUD</span></div></div>
+        <nav class="world-tabs" aria-label="Skill categories"><button data-skill-category="0" aria-pressed="true">01 / LANGUAGES</button><button data-skill-category="1" aria-pressed="false">02 / AI</button><button data-skill-category="2" aria-pressed="false">03 / WEB & MOBILE</button><button data-skill-category="3" aria-pressed="false">04 / CLOUD & DATA</button></nav><div class="chapter-progress" aria-hidden="true"><i></i></div>
+      </div>
+    </section>
+    <section id="journey" class="journey-section">
+      <div class="section-kicker reveal"><span>05 / ALWAYS MOVING FORWARD</span><span>THE JOURNEY SO FAR ↙</span></div>
+      <div class="journey-layout"><div class="journey-heading"><h2 class="display reveal">STILL<br>LEARNING.<br><span>ALWAYS<br>BUILDING.</span></h2><div class="world-view journey-view" data-world="journey" role="img" aria-label="A curved 3D path connecting academic, research, and AI milestones"><span class="view-fallback">2024 → 2025 → 2026 → 2028</span></div></div><div class="timeline">
+        <article class="timeline-item reveal"><span class="timeline-date">2024 — 2028</span><span class="timeline-type">EDUCATION</span><h3>VIT, Vellore</h3><p>B.Tech in Computer Science & Engineering<br>Specialisation in Information Security</p><span class="timeline-tag">8.9 / 10 CGPA</span></article>
+        <article class="timeline-item reveal"><span class="timeline-date">JULY 2026</span><span class="timeline-type">EXPERIENCE</span><h3>Building Agents<br>with Agentic AI</h3><p>IBM Career Education Program. Applied AI agent development, LLM workflows, prompt engineering, and automation — brought together in a Smart College Assistant.</p></article>
+        <article class="timeline-item reveal"><span class="timeline-date">OCTOBER 2025</span><span class="timeline-type">RESEARCH</span><h3>Exploring a safer<br>digital world.</h3><p>Co-authored “A Comprehensive Survey on Cybersecurity Threats and Solutions” with Dr. V. Saravanan, published in IJRASET. Exploring AI-based threat detection and monitoring.</p></article>
+        <article class="timeline-item reveal"><span class="timeline-date">THE FOUNDATIONS</span><span class="timeline-type">ACADEMICS</span><div class="academic-results"><div><strong>95.1<span>%</span></strong><h3>Class XII · 2024</h3><p>SR Junior College<br>Telangana State Board</p></div><div><strong>91.1<span>%</span></strong><h3>Class X · 2022</h3><p>Narayana e-Techno School<br>Proddatur, Andhra Pradesh</p></div></div></article>
+        <div class="certifications reveal"><span class="eyebrow">MILESTONES ALONG THE WAY</span><a href="https://www.credly.com/badges/3c56628b-c85d-48b4-bcf5-0c8470fa8810/public_url" target="_blank" rel="noopener"><span class="cert-icon">aws</span><span>AWS Certified<br><b>Cloud Practitioner</b></span><span>↗</span></a><a href="https://www.skills.google/public_profiles/cc654818-2c60-4340-9e1d-06637f87ebfa/badges/26167973" target="_blank" rel="noopener"><span class="cert-icon google-icon">G</span><span>Google Cloud Arcade<br><b>Base Camp Badge</b></span><span>↗</span></a></div>
+      </div></div>
+    </section>
+    <section id="contact" class="contact-section">
+      <div class="section-kicker"><span><i class="status-dot"></i> OPEN TO WHAT’S NEXT</span><span>06 / SAY HELLO</span></div>
+      <div class="world-view finale-view" data-world="contact" role="img" aria-label="Particles gather into Let’s Build while miniature project objects orbit"><span class="view-fallback">LET’S BUILD</span></div>
+      <h2 class="display reveal"><span class="sr-only">Let’s build </span><span>WHAT’S NEXT.</span><a href="mailto:likithtech2006@gmail.com" class="contact-arrow" aria-label="Email Sai Likith">↗</a></h2>
+      <div class="contact-details"><div><p>Have an idea, a challenge, or an opportunity?<br>I’d love to hear about it.</p><a class="email-link" href="mailto:likithtech2006@gmail.com">likithtech2006@gmail.com <span>↗</span></a><button class="copy-email">Copy email <span>⊕</span></button><span id="copy-status" role="status" aria-live="polite"></span></div><div class="social-links"><a href="https://www.linkedin.com/in/sai-likith-16568b374/" target="_blank" rel="noopener">LinkedIn <span>↗</span></a><a href="https://leetcode.com/u/sailikith_11/" target="_blank" rel="noopener">LeetCode <span>↗</span></a><a href="resume.html" target="_blank" rel="noopener">View résumé <span>↗</span></a></div></div>
+    </section>
+    <section id="game" aria-labelledby="game-heading">
+      <div id="island-preview" aria-hidden="true"></div>
+      <div class="section-kicker"><span>07 / BONUS LEVEL</span><span>CIRCUIT ISLAND &nbsp; ✳ &nbsp; 05 STOPS</span></div>
+      <div class="game-invite">
+        <h2 class="display" id="game-heading">WANT TO<br>PLAY MY<br><em>GAME?</em></h2>
+        <p>Pick a car and explore six islands. Collect stamps at my projects, launch off ramps and fly through sky rings.</p>
+        <button id="play" aria-haspopup="dialog">Play my game <span>▶</span></button>
+      </div>
+      <footer><a class="wordmark" href="#home" aria-label="Back to top">SL<span>↗</span></a><span>© <span id="year">2026</span> PRATAP VEERA SAI LIKITH</span><a href="#home">BACK TO TOP ↑</a></footer>
+    </section>
+  </main>
+  <dialog data-lenis-prevent id="drive" aria-label="Circuit Island driving game">
+    <div id="terrain"></div>
+    <div class="drive-bar">
+      <button id="exit-drive" aria-label="Exit game">← <span>Exit</span></button>
+      <span id="stamps" role="status">0 / 5 stamps</span>
+      <button id="garage-open" aria-haspopup="dialog">Garage</button>
+      <button id="fly" aria-pressed="false">Fly</button>
+      <button id="restart">Reset</button>
+      <button id="atlas" aria-pressed="false">Map</button>
+    </div>
+    <div class="game-audio"><button data-music aria-pressed="true" aria-label="Mute music"><i aria-hidden="true"></i><span>Music on</span></button><button id="effects" aria-pressed="true">SFX on</button></div>
+    <div id="pins"></div>
+    <div id="scoreboard"><span><b id="score">0</b> PTS</span><small id="record">BEST 0</small></div>
+    <div id="award" role="status" hidden></div>
+    <div id="location-tag"></div>
+    <dialog id="garage" aria-labelledby="garage-heading" data-lenis-prevent>
+      <div class="garage-header"><div><small>CIRCUIT ISLAND &nbsp; / &nbsp; 08 VEHICLES</small><h2 id="garage-heading">Choose your ride</h2></div><button id="cancel-garage" aria-label="Close garage">✕</button></div>
+      <div id="showroom"></div>
+      <div id="vehicle-spec"></div>
+      <div id="vehicle-list"></div>
+      <button id="equip">Select car</button>
+    </dialog>
+    <button id="mini-map" aria-label="Open island map"><canvas id="radar" width="240" height="240"></canvas><span id="speed"></span></button>
+    <div id="dash">
+      <div id="guide">Drive to the rings or choose a stop on the map</div>
+      <div id="stop-info" hidden aria-live="polite"></div>
+      <div id="controls"><span>WASD to drive · Space to jump · F to fly · M for map</span><span>Hold arrows to drive or choose a stop on the map</span></div>
+    </div>
+    <div id="pedals">
+      <button data-drive="ArrowLeft" aria-label="Steer left">←</button>
+      <button data-drive="ArrowRight" aria-label="Steer right">→</button>
+      <button data-drive="Space" aria-label="Jump">⤒</button>
+      <button data-drive="ArrowDown" aria-label="Reverse">↓</button>
+      <button data-drive="ArrowUp" aria-label="Accelerate">↑</button>
+    </div>
+  </dialog>
+  <dialog data-lenis-prevent id="project-dialog" aria-labelledby="dialog-title"><button class="dialog-close" aria-label="Close project details">✕</button><div class="case-study-visual world-view" data-world="case" role="img" aria-label="Interactive 3D project illustration"><span class="view-fallback">PROJECT EXPLORER</span></div><div id="dialog-content"></div></dialog>
+  <noscript><style>#hero-title span{visibility:visible!important}#game,.desktop-nav a[href="#game"]{display:none}.world-chapter,.particle-story{height:auto!important}.chapter-sticky,.particle-sticky{position:relative!important}.world-tabs,.portal-trigger,.architecture-world,.motion-toggle,.particle-nav{display:none!important}.reveal{opacity:1!important;transform:none!important}.work-section{height:auto!important}.work-sticky{position:relative!important;height:auto!important}.projects-window{overflow-x:auto!important}.hero-title,.portrait-wrap,.hero-intro,.hero-note{opacity:1!important}</style><p class="noscript-note">Enable JavaScript for interactive 3D scenes and expanded project details. <a href="resume.html">Read the résumé for all projects and skills ↗</a></p></noscript>
+</body>
+</html>
