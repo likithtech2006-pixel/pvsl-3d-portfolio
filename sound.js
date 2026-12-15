@@ -2,20 +2,34 @@
 export function setupSound(){
  const musicButtons=[...document.querySelectorAll('[data-music]')];
  const fxButton=document.getElementById('effects');
- const prefs={music:true,fx:true};
+ const prefs={music:true,game:true,fx:true};
  for(const key of Object.keys(prefs)){
    try{prefs[key]=localStorage.getItem('island-'+key)!=='off'}catch{}
  }
  let ctx,music,fx,engine,low,high,filter,echo,bar=0,next=0,loopId;
- let lastHit=-1;
+ let lastHit=-1,driving=false,portfolio;
+ const track=b=>b.dataset?.music==='game'?'game':'music';
+ const activeTrack=()=>driving?'game':'music';
+ function mix(){
+   if(!ctx)return;
+   const now=ctx.currentTime;
+   portfolio.gain.setTargetAtTime(!driving&&prefs.music?.52:0,now,.05);
+   music.gain.setTargetAtTime(driving&&prefs.game?.43:0,now,.05);
+   fx.gain.setTargetAtTime(prefs.fx?.62:0,now,.04);
+ }
+ function game(on){
+   if(on===driving)return;
+   driving=on;bar=next=0;mix();score();ui();
+ }
  const hz=n=>440*2**((n-69)/12);
  function ui(){
-   const enabled=!!ctx&&prefs.music;
+
    for(const b of musicButtons){
+     const enabled=!!ctx&&prefs[track(b)];
      b.setAttribute('aria-pressed',String(enabled));
      b.setAttribute('aria-label',enabled?'Mute music':'Play music');
      b.title=enabled?'Mute music':'Play music';
-     b.querySelector('span').textContent=enabled?'Music on':!ctx&&prefs.music?'Play music':'Music off';
+     b.querySelector('span').textContent=enabled?'Music on':!ctx&&prefs[track(b)]?'Play music':'Music off';
    }
    fxButton.setAttribute('aria-pressed',String(prefs.fx));
    fxButton.textContent=prefs.fx?'SFX on':'SFX off';
@@ -45,9 +59,25 @@ export function setupSound(){
  const rhythm=[[0,4,3,1],[2,3,4,2],[3,4,2,1],[1,2,4,3]];
  const beat=60/81;
  function score(){
-   if(!ctx||ctx.state!=='running'||!prefs.music)return;
+   if(!ctx||ctx.state!=='running'||!prefs[activeTrack()])return;
    if(next<ctx.currentTime)next=ctx.currentTime+.055;
    while(next<ctx.currentTime+.26){
+     if(!driving){
+       // A dry, syncopated electric piano with a plucked bass and high counterline.
+       const chord=[[41,53,60,64,69],[45,57,60,64,67],[38,53,57,60,65],[43,55,59,62,69]][bar%4];
+       const beat=60/104;
+       for(const pos of [0,1.75,3])note(portfolio,hz(chord[0]+(pos===3?7:0)),next+pos*beat,.83,.14,'sine',.024);
+       for(const pos of [.5,2.5])for(const n of chord.slice(1)){
+         note(portfolio,hz(n),next+pos*beat,1.32,.047,'triangle',.04);
+       }
+       const phrase=[[76,81,79,76],[72,76,79,83],[81,77,76,72],[74,71,74,79]][bar%4];
+       phrase.forEach((n,i)=>{
+         const t=next+[0,.75,1.5,3.25][i]*beat;
+         note(portfolio,hz(n),t,.99,.085,'sine',.014);
+         note(portfolio,hz(n+12),t,.27,.017,'triangle',.009);
+       });
+       next+=4*beat;bar++;continue;
+     }
      const chord=chords[bar%8];
      chord.forEach((n,i)=>{
        note(music,hz(n),next+i*.046,5.9,.063,'sine',.66);
@@ -71,25 +101,25 @@ export function setupSound(){
      if(!Audio){prefs.music=prefs.fx=false;ui();return}
      ctx=new Audio();
      const master=volume(ctx.destination,.76);
-     music=volume(master,prefs.music?.52:0);fx=volume(master,prefs.fx?.62:0);
+     portfolio=volume(master,0);music=volume(master,0);fx=volume(master,prefs.fx?.62:0);
      echo=ctx.createDelay(1);echo.delayTime.value=beat*.75;
      const bounce=volume(music,.29);echo.connect(bounce);bounce.connect(echo);
      engine=volume(fx,0);filter=ctx.createBiquadFilter();filter.frequency.value=195;filter.connect(engine);
      low=osc('triangle',44,filter,ctx.currentTime);
      high=osc('sawtooth',88,volume(filter,.39),ctx.currentTime);
-     loopId=setInterval(score,175);
+     mix();loopId=setInterval(score,175);
      ctx.onstatechange=score;ui();
    }
    if(ctx.state==='suspended')ctx.resume().catch(()=>{});
    score();
  }
  function toggle(key){
-   prefs[key]=key==='music'&&!ctx?true:!prefs[key];
+   prefs[key]=key!=='fx'&&!ctx?true:!prefs[key];
    try{localStorage.setItem('island-'+key,prefs[key]?'on':'off')}catch{}
    start();ui();
-   if(ctx)(key==='music'?music:fx).gain.setTargetAtTime(prefs[key]?(key==='music'?.52:.62):0,ctx.currentTime,.07);
+   mix();
  }
- for(const b of musicButtons)b.onclick=()=>toggle('music');
+ for(const b of musicButtons)b.onclick=()=>toggle(track(b));
  fxButton.onclick=()=>toggle('fx');
  function unlock(e){
    if(e.target.closest?.('[data-music],#effects')||e.metaKey||e.ctrlKey||e.altKey)return;
@@ -113,12 +143,20 @@ export function setupSound(){
    high.frequency.setTargetAtTime(rpm*2.016,t,.085);
    filter.frequency.setTargetAtTime(153+speed*19,t,.085);
    engine.gain.setTargetAtTime(active?.019+Math.min(speed/17,1)*.105:0,t,.085);
-   music.gain.setTargetAtTime(prefs.music?(active?.37:.52):0,t,.18);
+   if(driving)music.gain.setTargetAtTime(prefs.game?(active?.37:.43):0,t,.18);
  }
  function effect(type){
    if(!ctx||!prefs.fx)return;
    const t=ctx.currentTime;
-   if(type==='pop'){
+   if(type==='blast'){
+     note(fx,154,t,.88,.54,'triangle',.006,26);
+     note(fx,70,t+.04,1.1,.28,'sine',.01,23);
+     for(let i=0;i<13;i++)note(fx,280+i*65,t+i*.008,.17+i*.013,.041,'sawtooth',.003,37+i*4);
+   }else if(type==='clack'||type==='land'){
+     note(fx,type==='land'?89:292,t,.19,.19,'triangle',.004,47);
+   }else if(type==='splash'){
+     for(let i=0;i<9;i++)note(fx,240+i*59,t+.02*i,.24,.05,'sine',.009,790+i*49);
+   }else if(type==='pop'){
      note(fx,210,t,.44,.38,'triangle',.012,36);
      for(let i=0;i<5;i++)note(fx,560+i*102,t+.022*i,.18,.068,'sine',.005,100+i*35);
    }else if(type==='lift'){
@@ -138,5 +176,11 @@ export function setupSound(){
      keys.forEach((n,i)=>note(fx,hz(n),t+i*.107,.76,.165,'sine',.012));
    }
  }
- return {effect,motor};
+ function keyClick(){
+   if(!ctx||driving||!prefs.music)return;
+   const t=ctx.currentTime;
+   note(portfolio,1200,t,.046,.075,'square',.002,350);
+   note(portfolio,305,t+.009,.086,.14,'triangle',.003,88);
+ }
+ return {effect,motor,game,keyClick};
 }

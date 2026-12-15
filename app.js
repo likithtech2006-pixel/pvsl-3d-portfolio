@@ -31,6 +31,9 @@ const motion={paused:reduced.matches||storedMotion==='paused'};
 document.body.classList.add('js-ready');
 nameIntro(motion);
 const sound=setupSound();
+$('#skills').addEventListener('click',e=>{
+ if(e.target.closest('[data-skill],[data-skill-category]'))sound.keyClick();
+});
 new IntersectionObserver(([entry])=>{$('#sound-dock').hidden=entry.isIntersecting}).observe($('.site-header'));
 
 function applyMotion(){document.body.classList.toggle('motion-paused',motion.paused);$('.motion-toggle').setAttribute('aria-pressed',String(motion.paused));$('.motion-toggle').setAttribute('aria-label',motion.paused?'Enable animations':'Pause animations');$('.motion-label').textContent=motion.paused?'Motion off':'Motion on';configure();}
@@ -83,7 +86,11 @@ function syncText(){
    pressed('[data-skill-category]',group);
    selectSkill(skills[0],true);
  }
- $$('.layer-descriptions article').forEach((el,j)=>el.classList.toggle('active',Math.min(3,Math.floor(state.architecture*4))===j));
+ $$('.layer-descriptions article').forEach((el,j)=>{
+   const active=Math.min(3,Math.floor(state.architecture*4))===j;
+   el.classList.toggle('active',active);
+   el.setAttribute('aria-pressed',String(active));
+ });
  $$('.pipeline div').forEach((el,j)=>el.classList.toggle('active',state.architecture*5>=j));
 }
 function selectSkill(name,force=false){
@@ -104,11 +111,16 @@ function setLayers(key){
  state.selectedArchitecture=key;
  $('#architecture-details').dataset.openProject=key;
  $('#layer-descriptions').innerHTML=layers[key].map(([type,tech,info],j)=>
- '<article><small>'+number(j)+' / '+type+'</small><h3>'+tech+'</h3><p>'+info+'</p></article>').join('');
+ '<article data-layer="'+j+'" role="button" tabindex="0"><small>'+number(j)+' / '+type+'</small><h3>'+tech+'</h3><p>'+info+'</p></article>').join('');
  $('.pipeline').setAttribute('aria-label',projectNames[key]+' workflow');
  $('.pipeline').innerHTML=pipelines[key].map((step,j)=>'<div><span>'+number(j)+'</span> '+step+'</div>').join('<i>→</i>');
  syncText();engine?.invalidate();
 }
+for(const type of ['click','keydown'])$('#layer-descriptions').addEventListener(type,e=>{
+ const row=e.target.closest('[data-layer]');
+ if(!row||type==='keydown'&&!['Enter',' '].includes(e.key))return;
+ e.preventDefault();seek('architecture',(+row.dataset.layer+.5)/4);
+});
 $('#architecture-project').onchange=e=>setLayers(e.target.value);
 for(const type of ['pointerover','focusin','click'])$('#skill-picker').addEventListener(type,e=>{
  if(e.target.dataset.skill)selectSkill(e.target.dataset.skill);
@@ -207,7 +219,7 @@ import('./spotlight.js').then(({mount})=>{
  selectSkill(state.selectedSkill,true);
 }).catch(console.warn);
 document.fonts.ready.then(()=>import('./scene.js')).then(async ({initScenes,setupBackground})=>{
- engine=await initScenes(state,{selectSkill,openProject,selectProject:i=>seek('gallery',i)});
+ engine=await initScenes(state,{keyClick:sound.keyClick,selectSkill,openProject,selectProject:i=>seek('gallery',i)});
  network=setupBackground($('#network'));
  networkActive=$('#particle-story').getBoundingClientRect().top<innerHeight&&$('#particle-story').getBoundingClientRect().bottom>0;
  network(networkActive&&!motion.paused);

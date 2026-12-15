@@ -47,7 +47,7 @@ function texture(text,accent=false){
    ctx.beginPath();ctx.roundRect(0,0,768,128,32);ctx.fill();
    ctx.fillStyle=accent?'#12221a':'#effadd';ctx.textAlign='center';ctx.textBaseline='middle';
    ctx.font='bold 79px Mona,Arial';ctx.fillText(text,384,66,688);
-   const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;textures.set(key,map);
+   const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=8;map.minFilter=THREE.LinearFilter;textures.set(key,map);
  }
  return textures.get(key);
 }
@@ -64,7 +64,14 @@ function link(p,a,b,color=0xc0ec6f){
 // Four small working diagrams. All moving parts use local coordinates.
 function model(parent,key){
  const root=group(parent);root.userData.project=key;
- const stage=mesh(root,new THREE.CylinderGeometry(2.52,2.34,.24,80),ink,0,-1.25,0);
+ const stage=mesh(root,new THREE.CylinderGeometry(2.52,2.34,.24,112),ink,0,-1.25,0);
+ mesh(root,new THREE.CylinderGeometry(2.31,2.23,.07,96),metal,0,-1.41,0);
+ for(const r of [1.6,2.22])ring(stage,metal,r,.009,0,.128,0).rotation.x=Math.PI/2;
+ const dial=group(stage);
+ for(let i=0;i<48;i++){
+   const a=i*tau/48;
+   box(dial,i%6?metal:green,.021,.014,i%6?.062:.15,Math.sin(a)*2.33,.13,Math.cos(a)*2.33).rotation.y=a;
+ }
  ring(stage,green,2.46,.034,0,.12,0).rotation.x=Math.PI/2;
  let animate;
  if(key==='rfq'){
@@ -131,15 +138,52 @@ function model(parent,key){
      tools.forEach(([n,b],i)=>b.position.lerpVectors(mind.position,n.position,(t*.41+i/5+s)%1));
    };
  }
- return {root,animate};
+ const labels=[];root.traverse(o=>{if(o.isSprite)labels.push(o)});
+ return {root,animate(t,s,focus=1){
+   dial.rotation.y=t*.09+s;
+   labels.forEach(o=>{o.visible=focus>.6;o.material.opacity=clamp((focus-.6)*3.2)});
+   animate(t,s);
+ }};
 }
 function buildWorlds(roots,state,particles){
  const {about,gallery,journey,contact}=roots;
  const hardware=buildHardware(roots,state);
- const knot=mesh(about,new THREE.TorusKnotGeometry(1.12,.34,144,22),metal);
- const panels=['VIT   /   CSE','AI  +  AGENTS','INFO SECURITY','CLOUD  /  AWS'].map(s=>{
-   const n=group(about);box(n,glass,2.03,.84,.12);label(n,s,1.86,0,0,.12);return n;
+ // An orbital instrument with a machined centre and four moving telemetry tracks.
+ const axis=group(about),hub=group(axis);
+ const signal=new THREE.MeshBasicMaterial({color:0xd6ff52});
+ const etch=new THREE.MeshBasicMaterial({color:0x8cd2b4,transparent:true,opacity:.38});
+ for(const [r,z,mat] of [[1.08,0,metal],[1.02,.115,ink],[.92,.19,signal],[.89,.21,ink]]){
+   mesh(hub,new THREE.CylinderGeometry(r,r,.15,96),mat,0,0,z).rotation.x=Math.PI/2;
+ }
+ const crest=document.createElement('canvas');crest.width=crest.height=512;
+ const pen=crest.getContext('2d');pen.textAlign='center';pen.fillStyle='#dbff60';
+ pen.font='900 161px Mona, Arial';pen.fillText('SL',256,307);
+ pen.font='bold 26px monospace';pen.fillStyle='#b1cebc';pen.fillText('PV  /  2028',256,367);
+ for(let i=0;i<72;i++){
+   pen.save();pen.translate(256,256);pen.rotate(tau*i/72);pen.fillRect(-2,218,4,i%6?9:21);pen.restore();
+ }
+ const badge=new THREE.CanvasTexture(crest);badge.colorSpace=THREE.SRGBColorSpace;badge.anisotropy=8;
+ mesh(hub,new THREE.PlaneGeometry(1.79,1.79),new THREE.MeshBasicMaterial({map:badge,transparent:true}),0,0,.29);
+ const tracks=['VIT  /  CSE','AI  AGENTS','SECURITY','AWS'].map((name,i)=>{
+   const orbit=group(axis),r=1.42+i*.34;
+   ring(orbit,i%2?metal:signal,r,i%2?.034:.018);
+   ring(orbit,etch,r+.09,.008);
+   const sat=group(orbit);
+   bead(sat,signal,.085);ring(sat,metal,.145,.018);
+   const tag=label(sat,name,1.25,0,.23,.07,i===0);
+   for(let j=0;j<12;j++){
+     const a=j*tau/12;
+     box(orbit,metal,.04,.105,.035,Math.sin(a)*r,Math.cos(a)*r,0).rotation.z=-a;
+   }
+   return {orbit,sat,r,tag};
  });
+ const dust=new THREE.BufferGeometry(),stars=[];
+ for(let j=0;j<720;j++){
+   const a=j*2.39996,b=Math.acos(1-2*(j+.5)/720),r=2.76+.13*Math.sin(j*4);
+   stars.push(r*Math.sin(b)*Math.cos(a),r*Math.cos(b),r*Math.sin(b)*Math.sin(a));
+ }
+ dust.setAttribute('position',new THREE.Float32BufferAttribute(stars,3));
+ const field=child(about,new THREE.Points(dust,new THREE.PointsMaterial({color:0xbafdb1,size:.019,transparent:true,opacity:.55})));
  const models=projectKeys.map(k=>model(gallery,k));
  const finalModels=projectKeys.map(k=>model(contact,k));
  const caseModels=projectKeys.map(k=>model(roots.case,k));
@@ -155,18 +199,21 @@ function buildWorlds(roots,state,particles){
    ...hardware,
    particles:(t,...args)=>particles(roots.particles,state.forms,t,...args,false),
    about(t){
-     knot.rotation.set(.25,t*.16+state.about*4,.39);
-     panels.forEach((p,i)=>{
-       const a=i*tau/4+state.about*1.5+t*.082;
-       p.position.set(Math.cos(a)*2.11,Math.sin(a)*2.04,Math.sin(a*2)*.6+.7);p.rotation.y=.5*Math.sin(a);
+     field.rotation.set(t*.04,state.about*2+t*.083,.2);
+     hub.rotation.set(.12*Math.cos(t*.6),.18*Math.sin(t*.54),-.11);
+     tracks.forEach(({orbit,sat,r,tag},i)=>{
+       const a=i*tau/4+.66+state.about*1.18+t*.096;
+       orbit.rotation.set(.3+.54*Math.sin(t*.3+i*2),.49*Math.cos(t*.32+i+state.about*4),i*.12);
+       sat.position.set(Math.cos(a)*r,Math.sin(a)*r,0);
+       tag.position.y=Math.sin(a)>.1?.23:-.23;
      });
    },
    gallery(t){
      models.forEach(({root,animate},i)=>{
        const a=(i-state.gallery)*tau/4,w=(1+Math.cos(a))/2;
-       root.position.set(3.37*Math.sin(a),1.33-w*1.49,-5*(1-w));
-       root.scale.setScalar(.28+w*w*.74);root.rotation.y=-.29+.28*Math.sin(a+t*.45);
-       animate(t,state.gallery);
+       root.position.set(3.65*Math.sin(a),2.05-w*2.2,-5*(1-w));
+       root.scale.setScalar(.22+w*w*.91);root.rotation.y=-.29+.28*Math.sin(a+t*.45);
+       animate(t,state.gallery,w);
      });
    },
    journey(){marker.position.copy(path.getPoint(state.journey));marker.position.z+=.13},
@@ -175,11 +222,11 @@ function buildWorlds(roots,state,particles){
      finalModels.forEach(({root,animate},i)=>{
        const a=t*.15+tau*i/4+.54;
        root.position.set(Math.cos(a)*4.92,Math.sin(a)*2.16,-.9);
-       root.scale.setScalar(.28);root.rotation.y=a;animate(t,state.contact);
+       root.scale.setScalar(.28);root.rotation.y=a;animate(t,state.contact,0);
      });
    },
    case(t){
-     const progress=document.querySelector('dialog').scrollTop/420;
+     const progress=document.querySelector('#project-dialog').scrollTop/420;
      caseModels.forEach(({root,animate},i)=>{
        root.visible=projectKeys[i]===state.caseProject;
        if(root.visible){root.rotation.y=-.3+.3*Math.cos(t*.31)+progress;root.scale.setScalar(1.22);animate(t,progress)}
@@ -187,47 +234,17 @@ function buildWorlds(roots,state,particles){
    }
  };
 }
-// Depth-based blur makes distant models recede as the carousel turns.
-function focusPass(renderer){
- const pass=new THREE.Scene(),cam=new THREE.OrthographicCamera(-1,1,1,-1,0,2);
- const target=new THREE.WebGLRenderTarget(1,1,{depthTexture:new THREE.DepthTexture(1,1)});
- const uniforms={image:{value:target.texture},depthMap:{value:target.depthTexture},stepSize:{value:new THREE.Vector2()},focus:{value:9}};
- mesh(pass,new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({
-   uniforms,vertexShader:'varying vec2 coord; void main(){coord=uv;gl_Position=vec4(position.xy,0.,1.);}',
-   fragmentShader:`varying vec2 coord;
-   uniform sampler2D image,depthMap;
-   uniform vec2 stepSize;
-   uniform float focus;
-   void main(){
-     float depth=texture2D(depthMap,coord).x;
-     float distanceZ=3.2/(32.-31.9*depth);
-     float blur=smoothstep(1.85,6.,abs(distanceZ-focus))*3.2;
-     vec4 color=texture2D(image,coord)*2.;
-     for(int i=0;i<8;i++){
-       float a=float(i)*.785398;
-       color+=texture2D(image,coord+vec2(cos(a),sin(a))*stepSize*blur);
-     }
-     gl_FragColor=color*.1;
-     #include <colorspace_fragment>
-   }`
- }),0,0,-1);
- return (scene,camera,w,h,focus)=>{
-   target.setSize(w,h);uniforms.stepSize.value.set(1/w,1/h);uniforms.focus.value=focus;
-   renderer.setRenderTarget(target);renderer.clear();renderer.render(scene,camera);
-   renderer.setRenderTarget(null);renderer.render(pass,cam);
- };
-}
 export async function initScenes(state,actions){
  const canvas=document.querySelector('#experience-canvas');
  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
- renderer.autoClear=false;renderer.setClearColor(0,0);renderer.transmissionResolutionScale=.55;
+ renderer.autoClear=false;renderer.setClearColor(0,0);renderer.transmissionResolutionScale=.85;
  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(39,1,.1,32);
  scene.environment=studioEnvironment(renderer).texture;
  scene.add(new THREE.HemisphereLight(0xeaf3ff,0x2e403a,1.47));
  child(scene,new THREE.DirectionalLight(0xfffefa,1.74),-5,7,5);
  const views=[...document.querySelectorAll('.world-view')];
  const roots=Object.fromEntries(views.map((view,i)=>[view.dataset.world,group(scene,Math.sin(i)*4,0,-i*36)]));
- const draw=buildWorlds(roots,state,await particleField()),focus=focusPass(renderer);
+ const draw=buildWorlds(roots,state,await particleField());
  const mouse=new THREE.Vector2(-100,-100),pointer=new THREE.Vector2(),ray=new THREE.Raycaster();
  let modal=false,frame=0,prev=0,t=0,click=null,lost=false;
  const caseView=document.querySelector('[data-world=case]');
@@ -237,7 +254,7 @@ export async function initScenes(state,actions){
    if(document.hidden||lost)return;
    const pause=state.motion.paused;
    if(!pause)t+=Math.min(.05,(ms-prev)/1000);prev=ms;
-   const dpr=Math.min(devicePixelRatio,innerWidth<780?1.35:1.6);
+   const dpr=Math.min(devicePixelRatio,innerWidth<780?1.75:2);
    const width=modal?caseView.clientWidth:innerWidth,height=modal?caseView.clientHeight:innerHeight;
    if(!width||!height)return;
    if(renderer.getPixelRatio()!==dpr||canvas.width!==Math.floor(width*dpr)||canvas.height!==Math.floor(height*dpr)){
@@ -271,8 +288,7 @@ export async function initScenes(state,actions){
      root.scale.setScalar(span?Math.min(1,6.05*camera.aspect/span):1);
      if(pause)pointer.set(-10,-10);
      draw[key](t,pointer,camera.aspect,dpr);
-     if(key==='gallery'&&innerWidth>780&&!pause)focus(scene,camera,Math.round(w*dpr),Math.round(h*dpr),camera.position.distanceTo(center));
-     else renderer.render(scene,camera);
+     renderer.render(scene,camera);
      if(key==='skills'||key==='gallery'){
        view.style.cursor='';
        if(over){
@@ -284,7 +300,7 @@ export async function initScenes(state,actions){
          if(target){
            view.style.cursor='pointer';
            const {skill,project}=target.userData;
-           if(skill)actions.selectSkill(skill);
+           if(skill){actions.selectSkill(skill);if(click===view)actions.keyClick()}
            if(click===view&&project){
              const i=projectKeys.indexOf(project);
              if(key==='gallery'&&i!==Math.round(state.gallery))actions.selectProject(i);
@@ -302,11 +318,11 @@ export async function initScenes(state,actions){
  document.documentElement.addEventListener('pointerleave',()=>{mouse.set(-100,-100);invalidate()});
  for(const view of views)view.addEventListener('click',e=>{click=view;track(e)});
  document.addEventListener('visibilitychange',invalidate);
- document.querySelector('dialog').addEventListener('scroll',invalidate);
+ document.querySelector('#project-dialog').addEventListener('scroll',invalidate);
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;document.body.classList.remove('world-ready')});
  canvas.addEventListener('webglcontextrestored',()=>{lost=false;document.body.classList.add('world-ready');invalidate()});
  function setDialog(value){modal=value;(modal?caseView:document.body).prepend(canvas);invalidate()}
- if(document.querySelector('dialog').open)setDialog(true);
+ if(document.querySelector('#project-dialog').open)setDialog(true);
  render(performance.now());
  document.body.classList.add('world-ready');
  return {invalidate,setDialog};

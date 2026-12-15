@@ -1,18 +1,18 @@
 import * as T from './assets/vendor/three.module.js';
-import {islands,links,onRoad,point,ramps,crates,gates} from './arcade.js';
+import {islands,links,onRoad,point,ramps,crates,gates,circuit,outerRing,bridgeWidth} from './arcade.js';
 
 export function buildDistricts({scene,ground,group,shape,box,cylinder,ring,stone,cone,pole,ink,white,glass,scarlet,obstacles,rnd}){
  const road=0x414c61,tau=Math.PI*2;
  const rampGeo=new T.BoxGeometry(4.4,.26,5.5);
  for(const [index,o] of islands.entries()){
    const base=group(ground,o.x,0,o.z);
-   for(const [r,h,col] of [[52,-1.16,0x63d2cb],[49,-.81,0xfbe6a9],[47.4,-.46,0xc5845f],[46.8,-.23,o.ground]])
+   for(const [r,h,col] of [[100,-1.16,0x63d2cb],[97,-.81,0xfbe6a9],[95,-.46,0xc5845f],[94,-.23,o.ground]])
      cylinder(base,col,0,h-.33,0,r,.66);
-   ring(base,white,0,-.185,0,37.52,7.04);
-   ring(base,road,0,-.137,0,37.13,6.26);
+   ring(base,white,0,-.185,0,74.6,13.2);
+   ring(base,road,0,-.137,0,74,12);
    for(let j=0;j<85;j++){
      const t=tau*j/85;
-     box(base,white,Math.sin(t)*34,-.083,-Math.cos(t)*34,1.12,.016,.13).rotation.y=-t;
+     box(base,white,Math.sin(t)*circuit,-.083,-Math.cos(t)*circuit,1.12,.016,.13).rotation.y=-t;
    }
    cylinder(base,ink,0,-.155,0,9,.1);
    ring(base,o.tint,0,-.07,0,8.7,.35);
@@ -22,12 +22,12 @@ export function buildDistricts({scene,ground,group,shape,box,cylinder,ring,stone
    }
    // A return lane through the far half of the circuit.
    const lane=group(base,0,-.11,0);lane.rotation.y=-o.a;
-   box(lane,road,0,0,-17,6.1,.03,34);
-   for(let j=10;j<31;j+=2.4)box(lane,white,0,.037,-j,.12,.014,1.05);
+   box(lane,road,0,0,-34,12,.03,circuit);
+   for(let j=10;j<62;j+=2.4)box(lane,white,0,.037,-j,.12,.014,1.05);
    for(let j=0;j<180;j++){
-     const angle=rnd()*tau,r=j<90?13+rnd()*14:40+rnd()*4;
+     const angle=rnd()*tau,r=j<90?18+rnd()*38:80+rnd()*10;
      const {x,z}=point(angle,r,o.x,o.z);
-     if(onRoad(x,z,6.4)||Math.abs(Math.sin(angle-o.a)*r)<6.2||obstacles.some(([a,b,size])=>(x-a)**2+(z-b)**2<(size+2)**2))continue;
+     if(onRoad(x,z,11)||Math.abs(Math.sin(angle-o.a)*r)<11||obstacles.some(([a,b,size])=>(x-a)**2+(z-b)**2<(size+9)**2))continue;
      const g=group(ground,x,-.23,z),scale=.63+rnd()*.69;
      g.scale.setScalar(scale);g.rotation.y=angle;
      obstacles.push([x,z,(index<=1?2.6:1.14)*scale]);
@@ -59,16 +59,16 @@ export function buildDistricts({scene,ground,group,shape,box,cylinder,ring,stone
  }
  for(const l of links){
    const lane=group(ground,l.x,0,l.z);lane.rotation.y=-l.a;
-   const start=l.main?40:0,end=l.length,len=end-start;
-   box(lane,white,0,-.23,-(start+end)/2,7.62,.112,len);
-   box(lane,road,0,-.167,-(start+end)/2,7.04,.1,len);
+   const start=l.main?outerRing:0,end=l.length,len=end-start;
+   box(lane,white,0,-.23,-(start+end)/2,bridgeWidth+.85,.112,len);
+   box(lane,road,0,-.167,-(start+end)/2,bridgeWidth,.1,len);
    for(let j=start+2;j<end-7;j+=2.5)box(lane,white,0,-.067,-j,.16,.025,1.19);
-   const bank=l.main?60:46;
+   const bank=l.main?121:93;
    for(const side of [-1,1]){
-     box(lane,ink,side*3.93,-.07,-(bank+end-46)/2,.29,.83,end-bank-46);
-     for(let j=bank;j<end-46;j+=4.1){
-       box(lane,0xffc852,side*3.93,.41,-j,.33,.12,2);
-       cylinder(lane,ink,side*3.93,-.7,-j,.23,2.18,pole);
+     box(lane,ink,side*7.44,-.07,-(bank+end-93)/2,.29,.83,end-bank-46);
+     for(let j=bank;j<end-93;j+=4.1){
+       box(lane,0xffc852,side*7.44,.41,-j,.33,.12,2);
+       cylinder(lane,ink,side*7.44,-.7,-j,.23,2.18,pole);
      }
    }
  }
@@ -98,24 +98,40 @@ export function buildDistricts({scene,ground,group,shape,box,cylinder,ring,stone
  const items=crates.map(c=>{
    const m=box(scene,scarlet,c.x,.75,c.z,1.65,1.65,1.65);
    m.castShadow=false;
-   if(label)m.material=[m.material,m.material,m.material,m.material,label,label];return m;
+   if(label)m.material=[label,label,label,m.material,label,label];return m;
  });
  const geo=new T.TorusGeometry(3.5,.24,8,40);
  const hoops=gates.map(g=>{
    const m=shape(scene,geo,0xffca23,g.x,g.height,g.z);
    m.rotation.y=-g.a;m.castShadow=false;return m;
  });
- const bits=Array.from({length:24},(_,i)=>{const m=shape(scene,stone,[0xff4933,0xffc342,white][i%3],0,0,0);m.castShadow=false;return m});
+ const sparks=[0xff4929,0xffbe26,0xfff5be,0x49384c].map(color=>new T.MeshBasicMaterial({color}));
+ const bits=Array.from({length:54},(_,i)=>{
+   const m=new T.Mesh(i%3?stone:new T.BoxGeometry(),sparks[i%4]);scene.add(m);return m;
+ });
+ const flash=new T.PointLight(0xff8726,0,22);scene.add(flash);
+ const shock=ring(scene,white,0,.06,0,1,.07);
+ shock.material=new T.MeshBasicMaterial({color:0xffd781,transparent:true,depthWrite:false});
  return (p,motion)=>{
    items.forEach((m,i)=>m.visible=!p.collected.has(i));
    hoops.forEach((m,i)=>m.visible=!p.rings.has(i));
-   const age=p.burst?p.clock-p.burst.t:1;
+   const age=p.burst?p.clock-p.burst.t:2;
+   shock.visible=age<.58;
+   flash.intensity=motion?Math.max(0,1-age*3.4)*230:0;
+   if(shock.visible){
+     flash.position.set(p.burst.x,2,p.burst.z);
+     shock.position.set(p.burst.x,.12,p.burst.z);
+     shock.scale.setScalar(1+age*(motion?19:3));shock.material.opacity=1-age/.58;
+   }
    bits.forEach((m,i)=>{
-     m.visible=motion&&age<.75;
+     const smoke=i%4===3;
+     m.visible=motion&&age<(smoke?1.4:1.04);
      if(!m.visible)return;
-     const r=age*(4+i%7),a=i*2.4;
-     m.position.set(p.burst.x+r*Math.sin(a),1+(5+i%6)*age-9*age*age,p.burst.z+r*Math.cos(a));
-     m.scale.setScalar(.38*(1-age/.75));
+     const r=age*(smoke?3:5+i%9),a=i*2.4;
+     const y=smoke?1+age*(3+i%4):Math.max(.17,1+(5+i%8)*age-12*age*age);
+     m.position.set(p.burst.x+r*Math.sin(a),y,p.burst.z+r*Math.cos(a));
+     m.rotation.set(a+age*8,age*5,a);
+     m.scale.setScalar(smoke?Math.sin(age/1.4*Math.PI)*1.36:(.23+i%5*.13)*(1-age/1.04));
    });
  };
 }

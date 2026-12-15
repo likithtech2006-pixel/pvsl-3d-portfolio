@@ -1,30 +1,30 @@
 import {island,stops,loop,coast} from './island.js';
-import {fleet,fly,stunts,land,onRoad,islands,links} from './arcade.js';
+import {fleet,fly,stunts,land,onRoad,islands,links,attitude,topple,launchRoll,limit,innerRing,circuit,districtRadius,worldScale} from './arcade.js';
 import {projects} from './portfolio-data.js';
 import {clamp} from './experience-model.js';
 
 export function newCar(){
- return {x:0,z:0,a:0,y:0,v:0,vy:0,turn:0,slip:0,boost:0,vehicle:0,flying:false,landing:false,targetY:0,rampY:0,jump:null,clock:0,score:0,zone:-1,visited:new Set(),collected:new Set(),rings:new Set(),explored:new Set()};
+ return {letters:[],wet:false,sink:0,bob:0,roll:0,spin:0,recover:0,pitch:0,x:0,z:0,a:0,y:0,v:0,vy:0,turn:0,slip:0,boost:0,vehicle:0,flying:false,landing:false,targetY:0,rampY:0,jump:null,clock:0,score:0,zone:-1,visited:new Set(),collected:new Set(),rings:new Set(),explored:new Set()};
 }
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const grids=new WeakMap();
 function blocked(x,z,objects){
- if(!land(x,z))return true;
+ if(Math.max(Math.abs(x),Math.abs(z))>limit)return true;
  if(!grids.has(objects)){
    const grid=new Map();
    for(const obj of objects){
      const [u,v,r]=obj;
      for(let i=Math.floor((u-r-1)/5);i<=Math.floor((u+r+1)/5);i++)
        for(let j=Math.floor((v-r-1)/5);j<=Math.floor((v+r+1)/5);j++){
-         const key=100*i+j;
+         const key=1000*i+j;
          if(!grid.has(key))grid.set(key,[]);
          grid.get(key).push(obj);
        }
    }
    grids.set(objects,grid);
  }
- const bucket=grids.get(objects).get(100*Math.floor(x/5)+Math.floor(z/5));
- return !!bucket?.some(([u,v,r])=>(x-u)**2+(z-v)**2<(r+.9)**2);
+ const bucket=grids.get(objects).get(1000*Math.floor(x/5)+Math.floor(z/5));
+ return !!bucket?.some(([u,v,r])=>(x-u)**2+(z-v)**2<(r+1.36)**2);
 }
 // Build a short route on the drivable grid, then remove unnecessary bends.
 export function route(start,target,objects){
@@ -57,11 +57,51 @@ export function route(start,target,objects){
    }
    for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){
      const x=Math.round(q.x)+dx,z=Math.round(q.z)+dz,id=x+','+z;
-     if(seen.has(id)||blocked(x,z,objects)||!clear(q,{x,z}))continue;
+     if(seen.has(id)||!land(x,z)||blocked(x,z,objects)||!clear(q,{x,z}))continue;
      seen.add(id);queue.push({x,z,prev:q});
    }
  }
  return [];
+}
+// Integrate a bicycle-style steering response with surface-dependent side grip.
+export function groundStep(p,held,dt,objects,cue){
+ const spec=fleet[p.vehicle],before=p.v,air=p.y>0;
+ p.y=Math.max(0,p.y+p.vy*dt);p.vy=p.y>0?p.vy-20*dt:0;
+ attitude(p,dt,cue);
+ if(p.recover){p.v*=Math.exp(-6*dt);return}
+ const gas=Number(held.has('ArrowUp'))-Number(held.has('ArrowDown'));
+ const steer=Number(held.has('ArrowRight'))-Number(held.has('ArrowLeft'));
+ p.turn+=(steer-p.turn)*(1-Math.exp(-(steer?9:15)*dt));
+ const speed=Math.abs(p.v),r=Math.hypot(p.x,p.z);
+ const spoke=stops.some(s=>Math.abs(p.x*s.z-p.z*s.x)<5*loop&&p.x*s.x+p.z*s.z>0&&r<loop);
+ const paved=r<9||Math.abs(r-innerRing)<5||Math.abs(r-loop)<5||spoke||onRoad(p.x,p.z)||
+   islands.some(o=>Math.abs(distance(p,o)-circuit)<6);
+ if(spoke&&r>39&&r<46&&p.v>5&&p.boost<=0&&p.x*Math.sin(p.a)-p.z*Math.cos(p.a)>0){
+   p.boost=.82;cue('boost');
+ }
+ const cap=p.wet?Math.max(10,spec.dirt*.68):p.boost>0?spec.speed+9:paved?spec.speed:spec.dirt;
+ const acceleration=gas*p.v<0?39:spec.power*(1-.29*clamp(speed/cap));
+ p.v+=gas*acceleration*dt*(air?.13:p.wet?.68:1);
+ if(p.boost>0&&gas>=0&&!p.wet)p.v=Math.min(cap,p.v+dt*34);
+ if(p.v>cap&&!air)p.v=Math.max(cap,p.v-dt*25);
+ if(!gas&&p.boost<=0)p.v*=Math.exp(-(air?.15:p.wet?2.25:paved?1.05:1.62)*dt);
+ p.v=Math.max(-12,p.v);
+ const yaw=p.turn*Math.tanh(p.v/5)*spec.steering/(1+speed*.028)*(air?.29:p.wet?.78:1);
+ p.a+=yaw*dt;
+ const grip=air?.62:p.wet?3.9:paved?9.6:4.9;
+ p.slip=(p.slip-yaw*p.v*dt*.86)*Math.exp(-grip*dt);
+ p.pitch+=((p.v-before)/dt*.003-p.pitch)*(1-Math.exp(-9*dt));
+ p.bob=p.wet?.07*Math.sin(p.clock*5):!paved&&!air?Math.min(speed/600,.035)*Math.sin(p.clock*21):0;
+ const x=p.x+(Math.sin(p.a)*p.v+Math.cos(p.a)*p.slip)*dt;
+ const z=p.z+(-Math.cos(p.a)*p.v+Math.sin(p.a)*p.slip)*dt;
+ if(!blocked(x,z,objects)){p.x=x;p.z=z}
+ else{
+   if(speed>4)cue('bump');
+   const slideX=!blocked(x,p.z,objects),slideZ=!blocked(p.x,z,objects);
+   if(slideX&&(!slideZ||Math.abs(x-p.x)>Math.abs(z-p.z)))p.x=x;
+   else if(slideZ)p.z=z;
+   p.v*=slideX||slideZ?.6:-.26;p.slip=0;p.boost=0;
+ }
 }
 export function mountDrive({lock,motion,sound}){
  const el=id=>document.getElementById(id),dialog=el('drive'),preview=el('island-preview'),canvas=document.createElement('canvas');
@@ -89,6 +129,10 @@ export function mountDrive({lock,motion,sound}){
  new MutationObserver(()=>{if(project.open)clear()}).observe(project,{attributes:true,attributeFilter:['open']});
  const garage=el('garage'),flyButton=el('fly'),controls=el('controls');
  const defaults=controls.innerHTML;
+ const help=el('drive-help');
+ el('how-to').onclick=()=>{clear();help.showModal()};
+ el('resume-drive').onclick=()=>help.close();
+ help.onclose=()=>{clear();schedule()};
  let best=0,selected=0,awardTimer,autoFlight=false;
  try{
    best=Number(localStorage.getItem('circuit-islands-v1-best'))||0;
@@ -133,7 +177,7 @@ export function mountDrive({lock,motion,sound}){
  function toggleFlight(){
    setMap(false);manual();
    if(car.flying&&!safeLanding())return;
-   car.flying=!car.flying;car.landing=!car.flying;
+   car.roll=car.spin=car.recover=car.pitch=0;car.flying=!car.flying;car.landing=!car.flying;
    car.vy=car.v=car.slip=car.boost=car.rampY=0;car.jump=null;
    if(car.flying){
      car.targetY=Math.max(car.y,5);visit(-1);sound.effect('lift');
@@ -180,7 +224,7 @@ export function mountDrive({lock,motion,sound}){
    autoFlight=i>=stops.length||car.flying||Math.hypot(car.x,car.z)>coast;
    path=autoFlight?[destinations[i]]:route(car,destinations[i],scene.obstacles);
    destination=path.length?i:-1;
-   car.landing=false;car.flying=autoFlight;car.vy=car.rampY=0;car.jump=null;
+   car.roll=car.spin=car.recover=car.pitch=0;car.landing=false;car.flying=autoFlight;car.vy=car.rampY=0;car.jump=null;
    if(!autoFlight)car.y=0;
    flightUI();
    car.v=0;car.slip=0;car.boost=0;hint();
@@ -218,12 +262,12 @@ export function mountDrive({lock,motion,sound}){
    el('award').hidden=true;el('location-tag').textContent='';
  }
  el('play').onclick=()=>{
-   playing=true;dialog.returnValue='';lock(true);dialog.showModal();
+   playing=true;sound.game(true);dialog.returnValue='';lock(true);dialog.showModal();
    el('terrain').append(canvas);clear();size();el('exit-drive').focus({preventScroll:true});
  };
  el('exit-drive').onclick=()=>dialog.close();
  dialog.onclose=()=>{
-   playing=false;clear();preview.append(canvas);lock(false);size();
+   playing=false;sound.game(false);clear();preview.append(canvas);lock(false);size();
    if(dialog.returnValue==='about'){
      location.hash='about';document.getElementById('about').scrollIntoView({behavior:'instant'});
    }else {
@@ -238,17 +282,24 @@ export function mountDrive({lock,motion,sound}){
  function press(code){
    if(map)setMap(false);
    if(destination>=0)manual();
-   if(code==='Space'&&car.y===0&&!car.flying&&!car.landing){car.vy=8.7;car.jump={x:car.x,z:car.z};sound.effect('jump')}
+   if(code==='Space'&&car.y===0&&!car.flying&&!car.landing&&!car.recover){
+     car.vy=9;car.y=.02+car.rampY;car.rampY=0;car.jump={x:car.x,z:car.z};
+     if(Math.abs(car.v)>10||Math.abs(car.turn)>.45)launchRoll(car,car.turn<0?-1:1,false);
+     sound.effect('jump');
+   }
    held.add(code);
  }
  addEventListener('keydown',e=>{
    if(!playing||project.open||garage.open||e.metaKey||e.ctrlKey||e.altKey)return;
    const code=keys[e.code]||e.code;
+   if(help.open){if(code==='KeyH'&&!e.repeat)help.close();return}
+   if(code==='KeyH'){if(!e.repeat)el('how-to').click();return}
+   if(code==='KeyR'){if(!e.repeat)reset();return}
    if(code==='KeyF'){if(!e.repeat)toggleFlight();return}
    if(code==='KeyG'){if(!e.repeat)el('garage-open').click();return}
    if(code==='KeyM'){if(!e.repeat)setMap(!map);return}
-   if(!inputs.includes(code))return;
    if(code.startsWith('Shift')){held.add(code);return}
+   if(!inputs.includes(code))return;
    if(e.shiftKey)held.add('ShiftModifier');else held.delete('ShiftModifier');
    e.preventDefault();if(!e.repeat)press(code);
  });
@@ -285,38 +336,20 @@ export function mountDrive({lock,motion,sound}){
        }
      }
    }else{
-     p.y=Math.max(0,p.y+p.vy*dt);p.vy=p.y>0?p.vy-20*dt:0;
-     const gas=Number(held.has('ArrowUp'))-Number(held.has('ArrowDown'));
-     const steer=Number(held.has('ArrowRight'))-Number(held.has('ArrowLeft'));
-     p.turn+=(steer-p.turn)*(1-Math.exp(-12*dt));
-     const speed=Math.abs(p.v),r=Math.hypot(p.x,p.z);
-     const spoke=stops.find(s=>Math.abs(p.x*s.z-p.z*s.x)<2.2*loop&&p.x*s.x+p.z*s.z>0&&r<loop);
-     const paved=r<3.8||Math.abs(r-14)<2.4||Math.abs(r-loop)<2.4||!!spoke||onRoad(p.x,p.z)||islands.some(o=>Math.abs(distance(p,o)-34)<3.5);
-     if(spoke&&r>19&&r<23&&p.v>5&&p.boost<=0&&p.x*Math.sin(p.a)-p.z*Math.cos(p.a)>0){
-       p.boost=.82;sound.effect('boost');
-     }
-     p.a+=p.turn*(p.v<-.5?-1:1)*dt*(p.y>.1?1.2:Math.max(1.09,spec.steering-speed*.032));
-     const cap=p.boost>0?spec.speed+9:paved?spec.speed:spec.dirt;
-     p.v+=gas*(gas*p.v<0?36:spec.power)*dt;
-     if(p.boost>0&&gas>=0)p.v=Math.min(cap,p.v+dt*35);
-     if(p.v>cap)p.v=Math.max(cap,p.v-dt*24);
-     if(!gas&&p.boost<=0)p.v*=Math.exp(-(p.y>.2?.31:2.65)*dt);
-     p.v=Math.max(-10,p.v);
-     const grip=p.y>.08?1.3:paved?10:5;
-     p.slip=(p.slip-p.turn*speed*p.v*.066*dt)*Math.exp(-grip*dt);
-     const dx=Math.sin(p.a)*p.v+Math.cos(p.a)*p.slip;
-     const dz=-Math.cos(p.a)*p.v+Math.sin(p.a)*p.slip;
-     const x=p.x+dx*dt,z=p.z+dz*dt;
-     if(!blocked(x,z,scene.obstacles)){p.x=x;p.z=z}
-     else{
-       if(speed>4)sound.effect('bump');
-       p.v*=-.32;p.slip=0;p.boost=0;
-     }
+     groundStep(p,held,dt,scene.obstacles,sound.effect);
    }
    if(!path.length)stunts(p,dt,award);
+   else p.clock+=dt;
+   topple(p,dt,award);
+   const wet=!land(p.x,p.z)&&!p.flying&&!p.landing&&p.y<.22;
+   if(wet&&!p.wet)sound.effect('splash');
+   p.wet=wet;
+   const depth=wet?clamp(Math.min(Math.hypot(p.x,p.z)-coast,
+     ...islands.map(o=>distance(p,o)-districtRadius))/10,0,1):0;
+   p.sink+=(-1.66*depth-p.sink)*(1-Math.exp(-14*dt));
    const surface=!p.flying&&!p.landing&&p.y<.65;
    visit(surface?stops.findIndex((s,i)=>distance(s,p)<(near===i?3.2:2.36)):-1);
-   const zone=islands.findIndex(o=>distance(p,o)<46);
+   const zone=islands.findIndex(o=>distance(p,o)<districtRadius);
    if(zone!==p.zone){
      p.zone=zone;
      el('location-tag').textContent=zone<0?'':islands[zone].label;
@@ -329,7 +362,7 @@ export function mountDrive({lock,motion,sound}){
  function drawMap(){
    const c=pen;
    c.clearRect(0,0,240,240);
-   const scale=.61;
+   const scale=.61/worldScale;
    c.lineWidth=4;c.strokeStyle='#869e99';
    for(const l of links){
      c.beginPath();c.moveTo(120+l.x*scale,120+l.z*scale);
@@ -350,7 +383,7 @@ export function mountDrive({lock,motion,sound}){
  }
  function tick(now){
    frame=0;
-   if(project.open||(!playing&&!visible)){clear();return}
+   if(help.open||project.open||(!playing&&!visible)){clear();return}
    if(garage.open){
      scene.draw({...car,vehicle:selected},now/1000,'garage',!motion.paused);
      if(!motion.paused)schedule();return;
@@ -361,7 +394,7 @@ export function mountDrive({lock,motion,sound}){
    }
    if(playing&&!map){
      drawMap();sound.motor(Math.abs(car.v),true);
-     el('speed').textContent=car.flying?'ALT '+Math.round(car.y)+' m · '+Math.round(Math.abs(car.v)*3.6)+' km/h':(car.boost>0?'BOOST  ':'')+Math.round(Math.abs(car.v)*3.6)+' km/h';
+     el('speed').textContent=car.flying?'ALT '+Math.round(car.y)+' m · '+Math.round(Math.abs(car.v)*3.6)+' km/h':(car.wet?'WATER  ':car.boost>0?'BOOST  ':'')+Math.round(Math.abs(car.v)*3.6)+' km/h';
    }
    scene.draw(car,now/1000,playing?(map?'map':'drive'):'preview',!motion.paused);
    if(playing){

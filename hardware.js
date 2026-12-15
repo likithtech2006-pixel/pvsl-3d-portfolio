@@ -123,6 +123,13 @@ function motherboard(root,state){
    const casing=plate(part,shell,4.56,2.78,.26,.17);casing.rotation.x=-Math.PI/2;
    const trim=plate(part,alloy,4.52,2.74,.048,.17,0,-.107);trim.rotation.x=-Math.PI/2;
    const art=[boardArt(i,false),boardArt(i,true)];
+   for(const sign of [-1,1]){
+     for(let k=0;k<3;k++){
+       const chip=add(part,new T.BoxGeometry(.38,.07,.24),recess,sign*1.45,.181,(k-1)*.58);
+       for(let pin=-2;pin<=2;pin++)add(chip,new T.BoxGeometry(.024,.02,.32),alloy,pin*.065,-.012,0);
+     }
+     for(let k=0;k<5;k++)add(part,new T.BoxGeometry(.1,.045,.22),neon,sign*1.9,.168,(k-2)*.37);
+   }
    const top=face(part,art[0],4.23,2.63,0,.136,0);top.rotation.x=-Math.PI/2;
    const front=add(part,null,null,0,0,1.452);
    const status=plate(front,neon,.23,.05,.018,.02,-1.87,0,0);
@@ -141,12 +148,14 @@ function motherboard(root,state){
    streams.push({wire,data});
  }
  return t=>{
-   const f=state.architecture,space=state.motion.paused?1.16:.52+.83*smooth(f);
+   const f=state.architecture,space=state.motion.paused?1.16:.72+.66*smooth(f);
    const current=Math.min(3,Math.floor(f*4));
    plates.forEach(({part,trim,status,art,top,maps,tag},i)=>{
      const active=current===i;
      part.position.y=(1.5-i)*space;
-     part.position.z=active?.095:0;
+     part.position.z=active?.32:0;
+     part.position.x=active?-.27:.06;
+     part.rotation.y=.09*Math.sin(i+f*3);
      trim.material=status.material=active?neon:alloy;
      top.material.map=art[Number(active)];tag.material.map=maps.get(layers[state.selectedArchitecture][i][0]);
    });

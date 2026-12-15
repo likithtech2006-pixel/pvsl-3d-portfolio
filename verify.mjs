@@ -41,17 +41,17 @@ console.log('Verified script syntax, build assets, portable imports, chapter bou
 
 execFileSync(process.execPath,['verify-sound.mjs'],{stdio:'inherit'});
 
-const {fly,stunts,fleet,links,land,ramps,crates,gates}=await import('./arcade.js');
+const {fly,stunts,fleet,links,land,ramps,crates,gates,outerRing,bridgeWidth,darkness,letters,topple}=await import('./arcade.js');
 assert.equal(fleet.length,8);
 game.size(1024,768);
 for(const spec of fleet)for(const mode of ['garage','drive','map']){
  game.draw({...newCar(),vehicle:spec.id},2,mode,true);
 }
 for(const l of links){
- for(let d=l.main?40:0;d<l.length;d+=.25){
+ for(let d=l.main?outerRing:0;d<l.length;d+=.25){
    const x=l.x+l.ux*d,z=l.z+l.uz*d;
    assert.ok(land(x,z));
-   assert.ok(game.obstacles.every(([a,b,r])=>Math.hypot(x-a,z-b)>r+.9));
+   assert.ok(game.obstacles.every(([a,b,r])=>Math.hypot(x-a,z-b)>r+bridgeWidth/2));
  }
 }
 for(const modifier of ['ShiftLeft','ShiftRight','ShiftModifier','Forward']){
@@ -82,3 +82,32 @@ for(const page of ['index.html','resume.html']){
 }
 assert.throws(()=>accessSync('dist/assets/portrait.png'));
 assert.ok(!portable.includes('src="page-controls.js"'));
+
+const {groundStep}=await import('./drive.js');
+const events=[];
+const testCar={...newCar(),...crates[0],v:9};
+stunts(testCar,.01,()=>{});
+assert.ok(testCar.vy>12);
+for(let i=0;i<340;i++)groundStep(testCar,new Set(),.01,[],cue=>events.push(cue));
+assert.deepEqual(events,['bump','pop']);
+assert.equal(testCar.roll,0);
+assert.equal(testCar.y,0);
+const {launchRoll}=await import('./arcade.js');
+for(const turn of [0,1,-1]){
+ const stuntCar={...newCar(),vy:9,v:14,turn},sounds=[];
+ launchRoll(stuntCar,turn<0?-1:1,false);
+ for(let i=0;i<300;i++)groundStep(stuntCar,new Set(),.01,[],cue=>sounds.push(cue));
+ assert.deepEqual(sounds,turn?['bump','pop']:['land']);
+ assert.equal(stuntCar.roll,0);
+ assert.equal(stuntCar.y,0);
+}
+const signCar={...newCar(),...letters[0],v:15};
+for(let i=0;i<300;i++)topple(signCar,.01,()=>{});
+assert.ok(Math.abs(signCar.letters[0].tilt)>1.5);
+assert.ok(signCar.letters[0].z<letters[0].z);
+assert.deepEqual([0,60,90,145].map(darkness),[0,.5,1,0]);
+const boat={...newCar(),x:360,z:40,wet:true};
+for(let j=0;j<200;j++)groundStep(boat,new Set(['ArrowUp']),.01,game.obstacles,()=>{});
+assert.ok(!land(boat.x,boat.z)&&boat.z<25);
+game.draw({...boat,clock:92},92,'drive',true);
+console.log('Verified night cycle, water traversal, full-width road clearance, knockdowns and blast recovery.');

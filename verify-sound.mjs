@@ -18,6 +18,7 @@ class Audio {
 }
 const button=()=>({setAttribute(k,v){this[k]=v},querySelector(){return this}});
 const music=[button(),button(),button()],fx=button();
+music[2].dataset={music:'game'};
 globalThis.window={AudioContext:Audio,addEventListener(k,cb){listeners[k]=cb}};
 globalThis.document={getElementById:()=>fx,querySelectorAll:()=>music,
  addEventListener(k,cb){listeners[k]=cb},removeEventListener(){}};
@@ -29,10 +30,20 @@ try{
  assert.ok(events.filter(e=>e[0]==='start').length>10);
  assert.ok(music.every(b=>b['aria-pressed']==='true'));
  music[0].onclick();
- assert.ok(music.every(b=>b['aria-pressed']==='false'));
+ assert.ok(music.slice(0,2).every(b=>b['aria-pressed']==='false'));
+ assert.equal(music[2]['aria-pressed'],'true');
  assert.equal(prefs.get('island-music'),'off');
+ sound.game(true);
  music[2].onclick();
- for(const type of ['stamp','jump','boost','finish','bump','pop','lift']){
+ assert.equal(prefs.get('island-game'),'off');
+ music[2].onclick();
+ sound.game(false);
+ music[0].onclick();
+ const clicks=events.length;
+ sound.keyClick();
+ assert.ok(events.length>clicks);
+ sound.game(true);
+ for(const type of ['stamp','jump','boost','finish','bump','pop','lift','splash','clack','land','blast']){
    const n=events.length;sound.effect(type);assert.ok(events.length>n);
  }
  fx.onclick();
@@ -40,5 +51,5 @@ try{
  sound.motor(17,true);assert.ok(events.length>n);
  sound.motor(0,false);
  assert.equal(prefs.get('island-fx'),'off');
- console.log('Passed score scheduling, seven game effects, engine parameters and independent mute controls with a simulated Web Audio context.');
+ console.log('Passed both music tracks, skill clicks, eleven game effects, engine parameters and independent mute controls with a simulated Web Audio context.');
 }finally{listeners.pagehide()}

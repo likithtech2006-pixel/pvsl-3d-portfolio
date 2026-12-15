@@ -1,0 +1,14 @@
+.vercel/
+node_modules/
+dist/
+hosting/
+portfolio.html
+inputs/
+generated_images/
+reference/
+library-read-*/
+assets/portrait.png
+.DS_Store
+.env*
+*.log
+*.zip

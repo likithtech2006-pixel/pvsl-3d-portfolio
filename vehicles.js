@@ -1,10 +1,10 @@
-import {fleet} from './arcade.js';
+import {fleet,darkness} from './arcade.js';
 
 // All models use the same axle convention. Forward points along negative Z.
 export function makeVehicles({scene,group,box,cylinder,ink,white,glass,scarlet}){
  const car=group(scene,0,0,0),pivot=group(car,0,0,0);
  const models=fleet.map(({id,color,radius:r})=>{
-   const model=group(pivot,0,0,0),wheels=[];
+   const model=group(pivot,0,-1,0),wheels=[],lamps=[];
    const tall=[0,3,7].includes(id),pickup=id===3||id===7,van=id===5,open=id===4||id===6;
    const base=group(model,0,r-.06+(tall?.22:0),0);
    const w=tall?2.05:van?1.94:1.67,len=tall||van?3.64:id===4?3.92:id===1?2.78:3.31;
@@ -66,8 +66,11 @@ export function makeVehicles({scene,group,box,cylinder,ink,white,glass,scarlet})
      }
    }
    for(const s of [-1,1]){
-     box(base,white,s*(open?.28:w*.36),.29,-len/2-.033,open?.2:.37,.19,.08);
-     box(base,scarlet,s*(open?.28:w*.36),.27,len/2+.033,open?.2:.4,.19,.08);
+     const head=box(base,white,s*(open?.28:w*.36),.29,-len/2-.033,open?.2:.37,.19,.08);
+     const tail=box(base,scarlet,s*(open?.28:w*.36),.27,len/2+.033,open?.2:.4,.19,.08);
+     for(const lamp of [head,tail]){
+       lamp.material=lamp.material.clone();lamp.material.emissive.copy(lamp.material.color);lamps.push(lamp);
+     }
      for(const q of [-1,1]){
        const track=id===7?1.32:open?1.02:w*.49;
        const axle=group(model,s*track,r-.065,q*len*.319);
@@ -83,9 +86,9 @@ export function makeVehicles({scene,group,box,cylinder,ink,white,glass,scarlet})
        }
      }
    }
-   return {model,wheels,r};
+   return {model,wheels,r,lamps};
  });
- const wings=group(pivot,0,.53,0);
+ const wings=group(pivot,0,-.47,0);
  for(const s of [-1,1]){
    box(wings,ink,1.63*s,0,0,2.04,.135,.8).rotation.y=-s*.42;
    box(wings,0x52eaff,s*2.51,.1,.4,.2,.35,1.2);
@@ -95,8 +98,10 @@ export function makeVehicles({scene,group,box,cylinder,ink,white,glass,scarlet})
  let last=0;
  return function animate(p,time,showroom,motion){
    const index=p.vehicle??0;
-   car.position.set(p.x,p.y+(p.rampY||0),p.z);car.rotation.y=-p.a;
-   pivot.rotation.set(p.flying?p.vy*.015:p.rampY?.31:p.y>0?p.vy*.022:0,0,-p.turn*(p.flying?.32:p.v*.009));
+   car.position.set(p.x,p.y+(p.rampY||0)+(p.sink||0)+(p.bob||0),p.z);car.rotation.y=-p.a;
+   pivot.position.y=1+(p.recover?.35:0);
+   for(const lamp of models[index].lamps)lamp.material.emissiveIntensity=showroom?0:darkness(p.clock)*2.6;
+   pivot.rotation.set(p.flying?p.vy*.015:p.rampY?.31:p.y>0?p.vy*.022:(p.pitch||0),0,(p.roll||0)-p.turn*(p.flying?.32:p.v*.009));
    wings.visible=!!p.flying;
    models.forEach(({model},i)=>model.visible=index===i);
    const {wheels,r}=models[index];
@@ -105,7 +110,7 @@ export function makeVehicles({scene,group,box,cylinder,ink,white,glass,scarlet})
      if(front)axle.rotation.y=-p.turn*.35;
    }
    last=time;
-   if(showroom){car.position.set(0,0,0);car.rotation.y=2.48+(motion?.45*Math.sin(time*.73):0);pivot.rotation.set(0,0,0);wings.visible=false}
+   if(showroom){car.position.set(0,0,0);car.rotation.y=2.48+(motion?.45*Math.sin(time*.73):0);pivot.position.y=1;pivot.rotation.set(0,0,0);wings.visible=false}
    return car;
  };
 }
