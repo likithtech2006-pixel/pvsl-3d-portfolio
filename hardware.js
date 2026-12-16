@@ -1,5 +1,5 @@
 import * as T from './assets/vendor/three.module.js';
-import {smooth,skillGroups,layers} from './experience-model.js';
+import {smooth,skillGroups} from './experience-model.js';
 
 const alloy=new T.MeshStandardMaterial({color:0x839890,roughness:.34,metalness:.84});
 const recess=new T.MeshStandardMaterial({color:0x0b110e,roughness:.88});
@@ -96,75 +96,6 @@ function keypad(parent,state){
    });
  };
 }
-function boardArt(i,active){
- return print(800,500,(c,w,h)=>{
-   const accent=active?'#d6ff60':'#90aca3';
-   c.strokeStyle=accent;c.lineWidth=3;
-   c.globalAlpha=.65;
-   for(let row=0;row<2;row++)for(let col=0;col<2;col++){
-     c.save();c.translate(col*w,row*h);c.scale(col?-1:1,row?-1:1);
-     for(let j=0;j<9;j++){
-       const y=64+j*19,x=63+((j*7+i*17)%41)*4;
-       c.beginPath();c.moveTo(x,y);c.lineTo(207+j*8,y);c.lineTo(247+j*8,y+38);c.lineTo(385,y+38);c.stroke();
-       c.beginPath();c.arc(x,y,5,0,Math.PI*2);c.fillStyle=accent;c.fill();
-     }
-     c.restore();
-   }
-   c.globalAlpha=1;
-   c.fillStyle='#162820';c.fillRect(288,132,224,236);
-   c.strokeStyle=accent;c.lineWidth=4;c.strokeRect(295,139,210,222);
-   c.fillStyle=accent;c.textAlign='center';c.font='800 98px Mona,Arial';c.fillText('0'+(i+1),400,285);
-   for(let j=0;j<11;j++)for(const y of [115,369])c.fillRect(303+j*18,y,11,16);
- });
-}
-function motherboard(root,state){
- const plates=Array.from({length:4},(_,i)=>{
-   const part=add(root);
-   const casing=plate(part,shell,4.56,2.78,.26,.17);casing.rotation.x=-Math.PI/2;
-   const trim=plate(part,alloy,4.52,2.74,.048,.17,0,-.107);trim.rotation.x=-Math.PI/2;
-   const art=[boardArt(i,false),boardArt(i,true)];
-   for(const sign of [-1,1]){
-     for(let k=0;k<3;k++){
-       const chip=add(part,new T.BoxGeometry(.38,.07,.24),recess,sign*1.45,.181,(k-1)*.58);
-       for(let pin=-2;pin<=2;pin++)add(chip,new T.BoxGeometry(.024,.02,.32),alloy,pin*.065,-.012,0);
-     }
-     for(let k=0;k<5;k++)add(part,new T.BoxGeometry(.1,.045,.22),neon,sign*1.9,.168,(k-2)*.37);
-   }
-   const top=face(part,art[0],4.23,2.63,0,.136,0);top.rotation.x=-Math.PI/2;
-   const front=add(part,null,null,0,0,1.452);
-   const status=plate(front,neon,.23,.05,.018,.02,-1.87,0,0);
-   const legends=Object.values(layers).map(values=>values[i][0]);
-   const maps=new Map(legends.map(name=>[name,print(864,80,c=>{
-     c.fillStyle='#e9f5ed';c.font='bold 64px monospace';c.fillText('0'+(i+1)+'   '+name,5,62,845);
-   })]));
-   const tag=face(front,null,2.49,.215,-.3,0,.006);
-   for(let j=0;j<9;j++)add(front,new T.BoxGeometry(.028,.102,.012),alloy,1.31+j*.073,0,0);
-   return {part,trim,status,art,top,maps,tag};
- });
- const streams=[];
- for(const x of [-1.96,1.96])for(const z of [-1.15,1.15]){
-   const wire=add(root,new T.CylinderGeometry(.012,.012,1,8),alloy,x,0,z);
-   const data=add(root,new T.CylinderGeometry(.034,.034,.14,12),neon,x,0,z);
-   streams.push({wire,data});
- }
- return t=>{
-   const f=state.architecture,space=state.motion.paused?1.16:.72+.66*smooth(f);
-   const current=Math.min(3,Math.floor(f*4));
-   plates.forEach(({part,trim,status,art,top,maps,tag},i)=>{
-     const active=current===i;
-     part.position.y=(1.5-i)*space;
-     part.position.z=active?.32:0;
-     part.position.x=active?-.27:.06;
-     part.rotation.y=.09*Math.sin(i+f*3);
-     trim.material=status.material=active?neon:alloy;
-     top.material.map=art[Number(active)];tag.material.map=maps.get(layers[state.selectedArchitecture][i][0]);
-   });
-   streams.forEach(({wire,data},i)=>{
-     wire.scale.y=space*3;
-     data.position.y=space*(1.5-3*((t*.29+i/4+f)%1));
-   });
- };
-}
 export function buildHardware(roots,state){
- return {skills:keypad(roots.skills,state),architecture:motherboard(roots.architecture,state)};
+ return {skills:keypad(roots.skills,state)};
 }

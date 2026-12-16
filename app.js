@@ -86,11 +86,18 @@ function syncText(){
    pressed('[data-skill-category]',group);
    selectSkill(skills[0],true);
  }
- $$('.layer-descriptions article').forEach((el,j)=>{
-   const active=Math.min(3,Math.floor(state.architecture*4))===j;
-   el.classList.toggle('active',active);
-   el.setAttribute('aria-pressed',String(active));
- });
+ const layerIndex=Math.min(3,Math.floor(state.architecture*4));
+ const selected=state.selectedArchitecture;
+ if(selected&&$('#layer-caption').dataset.focus!==selected+layerIndex){
+   const [type,tech,info]=layers[selected][layerIndex];
+   const caption=$('#layer-caption');
+   caption.dataset.focus=selected+layerIndex;
+   caption.textContent=number(layerIndex)+' / 04   ·   '+type;
+   $('#system-tech').textContent=tech;
+   $('#system-note').textContent=info;
+   pressed('[data-layer]',layerIndex);
+   if(!motion.paused)gsap.fromTo('.system-copy h3,.system-copy p',{opacity:.25,y:14},{opacity:1,y:0,duration:.38,overwrite:true});
+ }
  $$('.pipeline div').forEach((el,j)=>el.classList.toggle('active',state.architecture*5>=j));
 }
 function selectSkill(name,force=false){
@@ -110,18 +117,33 @@ function selectSkill(name,force=false){
 function setLayers(key){
  state.selectedArchitecture=key;
  $('#architecture-details').dataset.openProject=key;
- $('#layer-descriptions').innerHTML=layers[key].map(([type,tech,info],j)=>
- '<article data-layer="'+j+'" role="button" tabindex="0"><small>'+number(j)+' / '+type+'</small><h3>'+tech+'</h3><p>'+info+'</p></article>').join('');
+ const icons=[
+   '<rect x="4" y="6" width="40" height="35" rx="4"/><path d="M4 16H44M11 11H13M18 11H20M12 24H24M12 31H35"/>',
+   '<path d="m15 12-12 12 12 12m18-24 12 12-12 12M28 5l-8 38"/>',
+   '<ellipse cx="24" cy="10" rx="17" ry="6"/><path d="M7 10v28c0 8 34 8 34 0V10M7 23c0 8 34 8 34 0"/>',
+   '<path d="M24 4v40M4 24h40M10 10l28 28M38 10 10 38"/><circle cx="24" cy="24" r="13"/>'
+ ];
+ $('#flow-core b').textContent=({rfq:'RFQ',agent:'AI',dsa:'DSA',shuttle:'VIT'})[key];
+ $('#layer-descriptions').innerHTML=layers[key].map(([type,tech],j)=>
+ '<button data-layer="'+j+'" aria-label="'+type+' · '+tech+'"><svg viewBox="0 0 48 48" aria-hidden="true">'+icons[j]+'</svg><span>'+number(j)+' / '+type+'</span></button>').join('');
+ $('#layer-caption').dataset.focus='';
+ pressed('[data-system]',projectKeys.indexOf(key));
  $('.pipeline').setAttribute('aria-label',projectNames[key]+' workflow');
  $('.pipeline').innerHTML=pipelines[key].map((step,j)=>'<div><span>'+number(j)+'</span> '+step+'</div>').join('<i>→</i>');
  syncText();engine?.invalidate();
 }
-for(const type of ['click','keydown'])$('#layer-descriptions').addEventListener(type,e=>{
+$('#layer-descriptions').addEventListener('click',e=>{
  const row=e.target.closest('[data-layer]');
- if(!row||type==='keydown'&&!['Enter',' '].includes(e.key))return;
+ if(!row)return;
  e.preventDefault();seek('architecture',(+row.dataset.layer+.5)/4);
 });
-$('#architecture-project').onchange=e=>setLayers(e.target.value);
+for(const b of $$('[data-system]'))b.onclick=()=>setLayers(b.dataset.system);
+function stepLayer(delta){
+ const current=Math.min(3,Math.floor(state.architecture*4));
+ seek('architecture',((current+delta+4)%4+.5)/4);
+}
+$('#prev-layer').onclick=()=>stepLayer(-1);
+$('#next-layer').onclick=()=>stepLayer(1);
 for(const type of ['pointerover','focusin','click'])$('#skill-picker').addEventListener(type,e=>{
  if(e.target.dataset.skill)selectSkill(e.target.dataset.skill);
 });
@@ -226,13 +248,13 @@ document.fonts.ready.then(()=>import('./scene.js')).then(async ({initScenes,setu
  updateScroll();
 }).catch(error=>{console.warn(error);document.body.classList.add('no-webgl');ScrollTrigger.refresh()});
 
-// Load the island only as the visitor approaches the last section.
+// Load the circuit only as the visitor approaches the last section.
 let gameLoad;
 function loadGame(){
  return gameLoad??=import('./drive.js').then(({mountDrive})=>mountDrive({motion,lock,sound})).catch(error=>{
    console.warn(error);
-   $('#play').textContent='WebGL unavailable · Explore projects ↗';
-   $('#play').onclick=()=>$('#work').scrollIntoView();
+   $('#play').textContent='Retry loading the game';
+   $('#play').onclick=()=>location.reload();
  });
 }
 const gameObserver=new IntersectionObserver(entries=>{
@@ -240,3 +262,16 @@ const gameObserver=new IntersectionObserver(entries=>{
 },{rootMargin:'650px'});
 gameObserver.observe($('#game'));
 $('#play').onclick=async()=>{await loadGame();$('#play').click()};
+
+const stack=document.querySelector('.oss-stack');
+if(stack){
+ gsap.fromTo(stack,{rotationX:62,rotationZ:-48},{rotationX:48,rotationZ:40,ease:'none',scrollTrigger:{trigger:'#open-source',scrub:true,start:'top bottom',end:'bottom top',onUpdate(self){if(motion.paused)self.animation.progress(.45)}}});
+ document.querySelectorAll('[data-repo]').forEach((row,i)=>{
+   const plate=stack.children[4-i];
+   const highlight=active=>{
+     plate.classList.toggle('active',active);
+     if(!motion.paused)gsap.to(plate,{x:active?42:0,duration:.36,overwrite:true});
+   };
+   for(const ev of ['mouseenter','focusin','mouseleave','focusout'])row.addEventListener(ev,()=>highlight(ev==='mouseenter'||ev==='focusin'));
+ });
+}

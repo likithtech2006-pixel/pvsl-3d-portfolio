@@ -21,14 +21,6 @@ assert.equal(chapterProgress(-1400,3500,700),.5);
 assert.equal(chapterProgress(-3300,3500,700),1);
 for(const [,,,,link] of forms)assert.ok(projects[link]||html.includes('id="'+link.slice(1)+'"'));
 assert.deepEqual(morphWindow(forms.length+1,forms.length+2),{from:forms.length,to:forms.length+1,mix:1});
-const {stops,island}=await import('./island.js');
-const {route,newCar}=await import('./drive.js');
-const game=island(null,{shadowMap:{},setPixelRatio(){},setSize(){},render(scene){let count=0;scene.traverseVisible(o=>{if(o.isMesh)count++});assert.ok(count>25)}});
-game.draw(newCar(),1,'preview',true);
-for(const a of [newCar(),...stops])for(const b of stops)assert.equal(route(a,b,game.obstacles).at(-1),b);
-assert.deepEqual(stops.map(s=>s.key),['profile',...projectKeys]);
-for(const stop of stops)assert.equal(route(newCar(),stop,[]).at(-1),stop);
-assert.ok(route(newCar(),stops[0],[[0,-6,1]]).length>1);
 const portable=readFileSync('portfolio.html','utf8');
 const {imports}=JSON.parse(portable.match(/<script type="importmap">(.+?)<\/script>/)[1]);
 assert.ok(imports['sl-app']);
@@ -37,43 +29,8 @@ for(const uri of Object.values(imports)){
  for(const [,name] of code.matchAll(/(?:from\s*|import\()['"]((?:sl-|\.\/)[^'"]+)['"]/g))assert.ok(imports[name],name);
 }
 assert.ok(!portable.includes('src="assets/'));
-console.log('Verified script syntax, build assets, portable imports, chapter bounds, skill links, project data, island geometry and routes to all five stops.');
-
 execFileSync(process.execPath,['verify-sound.mjs'],{stdio:'inherit'});
 
-const {fly,stunts,fleet,links,land,ramps,crates,gates,outerRing,bridgeWidth,darkness,letters,topple}=await import('./arcade.js');
-assert.equal(fleet.length,8);
-game.size(1024,768);
-for(const spec of fleet)for(const mode of ['garage','drive','map']){
- game.draw({...newCar(),vehicle:spec.id},2,mode,true);
-}
-for(const l of links){
- for(let d=l.main?outerRing:0;d<l.length;d+=.25){
-   const x=l.x+l.ux*d,z=l.z+l.uz*d;
-   assert.ok(land(x,z));
-   assert.ok(game.obstacles.every(([a,b,r])=>Math.hypot(x-a,z-b)>r+bridgeWidth/2));
- }
-}
-for(const modifier of ['ShiftLeft','ShiftRight','ShiftModifier','Forward']){
- const car={...newCar(),flying:true,y:5,targetY:5};
- const step=keys=>{for(let i=0;i<100;i++)fly(car,new Set(keys),.01)};
- step(['ArrowUp']);assert.equal(car.z,0);assert.ok(car.y>15);
- const height=car.targetY;
- step(modifier==='Forward'?[modifier]:['ArrowUp',modifier]);
- assert.equal(height,car.targetY);assert.ok(car.z<-25);
- step(['ArrowDown']);assert.ok(car.y<8);
- for(let k=0;k<6;k++)step(['ArrowUp']);
- assert.equal(car.targetY,52);
-}
-const car=newCar(),prizes=[];
-function trigger(props){Object.assign(car,props);stunts(car,.01,(tag,n)=>prizes.push(n))}
-trigger({...ramps[0],z:ramps[0].z-2.2,v:15});
-assert.ok(car.vy>0);
-trigger({z:car.z-10,y:0});
-trigger(crates[0]);trigger(crates[0]);
-trigger({...gates[0],y:gates[0].height,flying:true});trigger(gates[0]);
-assert.deepEqual(prizes,[50,50,125,300]);
-console.log('Verified all vehicles, bridges, flight modifiers, climb limits, jump points and unique pickup rewards.');
 
 for(const page of ['index.html','resume.html']){
  const content=readFileSync('dist/'+page,'utf8');
@@ -82,32 +39,62 @@ for(const page of ['index.html','resume.html']){
 }
 assert.throws(()=>accessSync('dist/assets/portrait.png'));
 assert.ok(!portable.includes('src="page-controls.js"'));
-
-const {groundStep}=await import('./drive.js');
-const events=[];
-const testCar={...newCar(),...crates[0],v:9};
-stunts(testCar,.01,()=>{});
-assert.ok(testCar.vy>12);
-for(let i=0;i<340;i++)groundStep(testCar,new Set(),.01,[],cue=>events.push(cue));
-assert.deepEqual(events,['bump','pop']);
-assert.equal(testCar.roll,0);
-assert.equal(testCar.y,0);
-const {launchRoll}=await import('./arcade.js');
-for(const turn of [0,1,-1]){
- const stuntCar={...newCar(),vy:9,v:14,turn},sounds=[];
- launchRoll(stuntCar,turn<0?-1:1,false);
- for(let i=0;i<300;i++)groundStep(stuntCar,new Set(),.01,[],cue=>sounds.push(cue));
- assert.deepEqual(sounds,turn?['bump','pop']:['land']);
- assert.equal(stuntCar.roll,0);
- assert.equal(stuntCar.y,0);
+const {codes}=await import('./countries.js');
+const {ranked}=await import('./rankings.js');
+assert.equal(new Set(codes).size,250);
+assert.equal(ranked({},'india')[0].code,'IN');
+assert.equal(ranked({},'UK')[0].code,'GB');
+assert.equal(ranked({BR:30,IN:150},'br')[0].rank,2);
+const {record}=await import('./api/scores.js');
+let shared={},version=0;
+const mock={
+ async read(){return {scores:{...shared},etag:String(version)}},
+ async write(scores,etag){
+   if(String(version)!==etag)throw Object.assign(new Error(),{name:'BlobPreconditionFailedError'});
+   shared=scores;version++;
+ }
+};
+await Promise.all([record(mock,'IN',120),record(mock,'US',165),record(mock,'IN',220)]);
+await record(mock,'IN',110);
+assert.deepEqual(shared,{IN:220,US:165});
+await assert.rejects(record(mock,'XX',20));
+await assert.rejects(record(mock,'IN',-20));
+await record(mock,'IN',51007,true);
+await record(mock,'IN',61008,true);
+await record(mock,'US',48123,true);
+await record(mock,'IN',49003,true);
+assert.deepEqual(shared.laps,{IN:49003,US:48123});
+assert.equal(ranked(shared.laps,'',true)[0].code,'US');
+assert.equal((await import('./countries.js')).formatLap(61123),'1:01.123');
+await assert.rejects(record(mock,'IN',1,true));
+const {fly,fleet}=await import('./arcade.js');
+assert.equal(fleet.length,9);
+for(const hz of [30,60,144]){
+ const p={x:0,y:0,z:0,a:0,v:0,vy:0,turn:0,targetY:3.6};
+ const run=(sec,...keys)=>{for(let i=0;i<sec*hz;i++)fly(p,new Set(keys),1/hz)};
+ run(6,'ArrowUp');assert.ok(p.y<=15.01&&p.y>14.9);
+ run(2,'ArrowUp','ShiftLeft');assert.ok(p.z< -15&&p.z> -20&&p.v<=10);
+ p.landing=true;run(6);assert.ok(p.y<.18);
 }
-const signCar={...newCar(),...letters[0],v:15};
-for(let i=0;i<300;i++)topple(signCar,.01,()=>{});
-assert.ok(Math.abs(signCar.letters[0].tilt)>1.5);
-assert.ok(signCar.letters[0].z<letters[0].z);
-assert.deepEqual([0,60,90,145].map(darkness),[0,.5,1,0]);
-const boat={...newCar(),x:360,z:40,wet:true};
-for(let j=0;j<200;j++)groundStep(boat,new Set(['ArrowUp']),.01,game.obstacles,()=>{});
-assert.ok(!land(boat.x,boat.z)&&boat.z<25);
-game.draw({...boat,clock:92},92,'drive',true);
-console.log('Verified night cycle, water traversal, full-width road clearance, knockdowns and blast recovery.');
+const {returnToCircuit}=await import('./adaptation/race.js');
+for(const forced of [false,true]){
+ let done=0,restored=0,terrain=false,road=true,player={state:2};
+ const noop=()=>{},copy={copy:noop},filters=new Set(['racing']);
+ const race={game:{player,view:{focusPoint:{isTracking:false,position:copy,smoothedPosition:copy}},inputs:{filters},
+   world:{floor:{physical:{body:{setEnabled:b=>terrain=b}}},explosiveCrates:{reset:noop}},
+   respawns:{getByName:()=>({})},physicalVehicle:{moveTo:()=>restored++},weather:{override:{end:noop}},
+   dayCycles:{override:{end:noop}},overlay:{hide:noop},achievements:{setProgress:noop}},
+   state:3,frustum:{},timer:{end:noop,group:{},elapsedTime:31.745},startAnimation:{timeline:{pause:noop}},
+   checkpoints:{doorTarget:{mesh:{}},doorReached:{mesh:{}}},startingLights:{reset:noop},
+   rails:{deactivate:noop},roadBody:{setEnabled:b=>road=b},bounds:{},menu:{racingButtons:{classList:{remove:noop}}},
+   interactivePoint:{show:noop},sounds:{finish:{play:noop},applause:{play:noop}}};
+ returnToCircuit(race,forced,{player:1,pending:1},ms=>done=ms);
+ assert.ok(terrain&&!road&&race.game.view.focusPoint.isTracking);
+ assert.deepEqual([...filters],['wandering']);assert.equal(player.state,1);assert.equal(restored,1);
+ assert.equal(done,forced?0:31745);
+}
+assert.doesNotMatch(html,/Iron Man|Circuit City/i);
+assert.equal(html.match(/<article data-repo=/g).length,5);
+assert.doesNotMatch(readFileSync('drive.js','utf8'),/dialog\.close\(['"]|location\.hash/);
+assert.ok(readdirSync('dist/assets/folio/sounds',{recursive:true}).filter(s=>s.endsWith('.mp3')).length>=80);
+console.log('Verified nine rides, flight and descent, race cleanup, local times, country standings and project links.');

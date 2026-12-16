@@ -13,10 +13,11 @@ for(const name of ['gsap','ScrollTrigger','lenis']){
 }
 html=html.replace('src="page-controls.js"','src="'+await data('page-controls.js','text/javascript')+'"');
 const imports={};
-const files=['app','experience-model','portfolio-data','spotlight','name','drive','arcade','vehicles','districts','sound','island','hardware','particles','scene','assets/vendor/react','assets/vendor/three.core','assets/vendor/three.module'];
+const files=['app','experience-model','portfolio-data','spotlight','name','drive','arcade','assets/vendor/GLTFLoader','assets/vendor/SkeletonUtils','assets/vendor/BufferGeometryUtils','countries','rankings','vehicles','showroom','sound','hardware','particles','scene','assets/vendor/react','assets/vendor/three.core','assets/vendor/three.module'];
 for(const file of files){
  let script=await read(file+'.js');
  for(const dep of files)script=script.replaceAll("'./"+dep+".js'","'sl-"+dep+"'");
+ for(const dep of ['three.module','BufferGeometryUtils','SkeletonUtils'])script=script.replaceAll("'./"+dep+".js'","'sl-assets/vendor/"+dep+"'");
  script=script.replaceAll("'./three.core.js'","'sl-assets/vendor/three.core'");
  imports['sl-'+file]='data:text/javascript;base64,'+Buffer.from(script).toString('base64');
 }

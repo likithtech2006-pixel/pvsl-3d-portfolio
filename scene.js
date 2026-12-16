@@ -278,13 +278,13 @@ export async function initScenes(state,actions){
      const px=!pause&&over?pointer.x:0,py=!pause&&over?pointer.y:0;
      camera.aspect=w/h;camera.updateProjectionMatrix();
      const travel=state[key]||0;
-     const yaw={gallery:.12*Math.sin(travel*Math.PI),architecture:-.49+travel*.8,skills:.16*Math.sin(travel*Math.PI)-.16,about:travel-.54,journey:(travel-.5)*.5}[key]||0;
-     const tilt={architecture:.56,skills:.18,gallery:.29,case:.26,hero:.05}[key]||0;
+     const yaw={gallery:.12*Math.sin(travel*Math.PI),skills:.16*Math.sin(travel*Math.PI)-.16,about:travel-.54,journey:(travel-.5)*.5}[key]||0;
+     const tilt={skills:.18,gallery:.29,case:.26,hero:.05}[key]||0;
      const dist=key==='gallery'?9+.9*Math.sin(Math.PI*travel)**2:9;
      const angle=yaw+px*(key==='case'?.31:.09);
      camera.position.set(Math.sin(angle)*dist,(tilt+py*.06)*dist,Math.cos(angle)*dist).add(center);
      camera.lookAt(center);camera.updateMatrixWorld();
-     const span={about:6.52,skills:7.25,journey:7.34,architecture:6.4,gallery:6.8,case:6.6}[key];
+     const span={about:6.52,skills:7.25,journey:7.34,gallery:6.8,case:6.6}[key];
      root.scale.setScalar(span?Math.min(1,6.05*camera.aspect/span):1);
      if(pause)pointer.set(-10,-10);
      draw[key](t,pointer,camera.aspect,dpr);

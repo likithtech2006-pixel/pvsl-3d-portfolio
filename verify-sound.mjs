@@ -46,6 +46,8 @@ try{
  for(const type of ['stamp','jump','boost','finish','bump','pop','lift','splash','clack','land','blast']){
    const n=events.length;sound.effect(type);assert.ok(events.length>n);
  }
+ const day=events.length;sound.wildlife(0);assert.ok(events.length>day);
+ const dusk=events.length;sound.wildlife(1);assert.ok(events.length>dusk);
  fx.onclick();
  const n=events.length;sound.effect('jump');assert.equal(events.length,n);
  sound.motor(17,true);assert.ok(events.length>n);

@@ -6,20 +6,21 @@ export function setupSound(){
  for(const key of Object.keys(prefs)){
    try{prefs[key]=localStorage.getItem('island-'+key)!=='off'}catch{}
  }
+ let externalTrack=false;
  let ctx,music,fx,engine,low,high,filter,echo,bar=0,next=0,loopId;
- let lastHit=-1,driving=false,portfolio;
+ let lastHit=-1,driving=false,portfolio,habitat,nextBird=0,nextCricket=0,nextOwl=0;
  const track=b=>b.dataset?.music==='game'?'game':'music';
  const activeTrack=()=>driving?'game':'music';
  function mix(){
    if(!ctx)return;
    const now=ctx.currentTime;
    portfolio.gain.setTargetAtTime(!driving&&prefs.music?.52:0,now,.05);
-   music.gain.setTargetAtTime(driving&&prefs.game?.43:0,now,.05);
+   music.gain.setTargetAtTime(driving&&!externalTrack&&prefs.game?.43:0,now,.05);
    fx.gain.setTargetAtTime(prefs.fx?.62:0,now,.04);
  }
  function game(on){
    if(on===driving)return;
-   driving=on;bar=next=0;mix();score();ui();
+   driving=on;nextBird=nextCricket=nextOwl=0;bar=next=0;mix();score();ui();
  }
  const hz=n=>440*2**((n-69)/12);
  function ui(){
@@ -63,19 +64,27 @@ export function setupSound(){
    if(next<ctx.currentTime)next=ctx.currentTime+.055;
    while(next<ctx.currentTime+.26){
      if(!driving){
-       // A dry, syncopated electric piano with a plucked bass and high counterline.
-       const chord=[[41,53,60,64,69],[45,57,60,64,67],[38,53,57,60,65],[43,55,59,62,69]][bar%4];
-       const beat=60/104;
-       for(const pos of [0,1.75,3])note(portfolio,hz(chord[0]+(pos===3?7:0)),next+pos*beat,.83,.14,'sine',.024);
-       for(const pos of [.5,2.5])for(const n of chord.slice(1)){
-         note(portfolio,hz(n),next+pos*beat,1.32,.047,'triangle',.04);
+       // Felt keys, slow sustained strings and a sparse upper register in D major.
+       const beat=60/72;
+       const harmony=[
+         [38,50,57,61,64,66],[33,52,57,59,61,64],[35,50,54,57,61,66],[31,50,55,57,59,62],
+         [30,50,54,57,61,64],[31,50,55,59,62,69],[35,52,54,57,62,66],[33,52,57,59,62,64]
+       ][bar%8];
+       note(portfolio,hz(harmony[0]),next,5.3,.132,'sine',.29);
+       for(const [i,n] of harmony.slice(1).entries()){
+         const at=next+i*.042;
+         note(portfolio,hz(n),at,5.6,.039,'sine',.82);
+         note(portfolio,hz(n)*.9978,at,5.3,.018,'triangle',1.23);
        }
-       const phrase=[[76,81,79,76],[72,76,79,83],[81,77,76,72],[74,71,74,79]][bar%4];
-       phrase.forEach((n,i)=>{
-         const t=next+[0,.75,1.5,3.25][i]*beat;
-         note(portfolio,hz(n),t,.99,.085,'sine',.014);
-         note(portfolio,hz(n+12),t,.27,.017,'triangle',.009);
-       });
+       const motif=[[73,76,78],[76,71],[69,73,74],[71],[69,66,64],[67,71],[69,66],[64,62]][bar%8];
+       for(const [i,n] of motif.entries()){
+         const at=next+[.12,1.57,2.61][i]*beat;
+         const f=hz(n+(Math.floor(bar/8)%2&&i===1?12:0));
+         note(portfolio,f,at,3.6,.103-i*.013,'sine',.027);
+         note(portfolio,2.002*f,at,.86,.014,'sine',.016);
+         note(portfolio,3.006*f,at,.34,.005,'sine',.009);
+         note(portfolio,f,at+beat*.75,2.8,.018,'sine',.19);
+       }
        next+=4*beat;bar++;continue;
      }
      const chord=chords[bar%8];
@@ -104,7 +113,7 @@ export function setupSound(){
      portfolio=volume(master,0);music=volume(master,0);fx=volume(master,prefs.fx?.62:0);
      echo=ctx.createDelay(1);echo.delayTime.value=beat*.75;
      const bounce=volume(music,.29);echo.connect(bounce);bounce.connect(echo);
-     engine=volume(fx,0);filter=ctx.createBiquadFilter();filter.frequency.value=195;filter.connect(engine);
+     habitat=volume(fx,0);engine=volume(fx,0);filter=ctx.createBiquadFilter();filter.frequency.value=195;filter.connect(engine);
      low=osc('triangle',44,filter,ctx.currentTime);
      high=osc('sawtooth',88,volume(filter,.39),ctx.currentTime);
      mix();loopId=setInterval(score,175);
@@ -142,8 +151,9 @@ export function setupSound(){
    low.frequency.setTargetAtTime(rpm,t,.077);
    high.frequency.setTargetAtTime(rpm*2.016,t,.085);
    filter.frequency.setTargetAtTime(153+speed*19,t,.085);
+   habitat.gain.setTargetAtTime(active&&driving?1:0,t,.09);
    engine.gain.setTargetAtTime(active?.019+Math.min(speed/17,1)*.105:0,t,.085);
-   if(driving)music.gain.setTargetAtTime(prefs.game?(active?.37:.43):0,t,.18);
+   if(driving&&!externalTrack)music.gain.setTargetAtTime(prefs.game?(active?.37:.43):0,t,.18);
  }
  function effect(type){
    if(!ctx||!prefs.fx)return;
@@ -182,5 +192,30 @@ export function setupSound(){
    note(portfolio,1200,t,.046,.075,'square',.002,350);
    note(portfolio,305,t+.009,.086,.14,'triangle',.003,88);
  }
- return {effect,motor,game,keyClick};
+ // Brief call-and-response phrases. The habitat bus fades out when paused.
+ function wildlife(night){
+   if(!ctx||!driving||!prefs.fx)return;
+   const t=ctx.currentTime+.01;
+   if(night<.85&&t>=nextBird){
+     const base=1480+Math.random()*1030,level=.05*(1-night);
+     const song=Math.random()<.5?[1,1.35,1.16,1.21]:[1.2,.93,1.03];
+     song.forEach((v,i)=>{
+       const at=t+i*.164;
+       note(habitat,base*v,at,.14,level,'sine',.026,base*v*(i%2?.73:1.51));
+       note(habitat,base*v*2,at,.09,level*.12,'sine',.012,base*v*2.38);
+     });
+     nextBird=t+2.9+Math.random()*4.1;
+   }
+   if(night>.19&&t>=nextCricket){
+     const pitch=3770+Math.random()*430;
+     for(let i=0;i<5;i++)note(habitat,pitch,t+i*.043,.04,.017*night,'sine',.009,pitch*.95);
+     nextCricket=t+.47+Math.random()*.44;
+   }
+   if(night>.68&&t>=nextOwl){
+     note(habitat,528,t,.53,.042,'sine',.09,364);
+     note(habitat,457,t+.59,1.08,.05,'sine',.12,333);
+     nextOwl=t+9+Math.random()*10;
+   }
+ }
+ return {effect,motor,game,keyClick,wildlife,prefs,external(on){externalTrack=on;motor(0,false);mix()}};
 }

@@ -25,10 +25,10 @@
   <div class="scroll-progress" aria-hidden="true"></div>
   <header class="site-header">
     <a href="#home" class="wordmark" aria-label="Sai Likith home">SL<span>↗</span></a>
-    <nav class="desktop-nav" aria-label="Main navigation"><a href="#about">About</a><a href="#work">Work <sup>04</sup></a><a href="#skills">Skills</a><a href="#journey">Journey</a><a href="#contact">Contact</a><a href="#game">Play ↗</a></nav>
+    <nav class="desktop-nav" aria-label="Main navigation"><a href="#about">About</a><a href="#work">Work <sup>04</sup></a><a href="#open-source">Open Source</a><a href="#skills">Skills</a><a href="#journey">Journey</a><a href="#contact">Contact</a><a href="#game">Play ↗</a></nav>
     <div class="header-actions"><button data-music aria-pressed="true" aria-label="Mute music"><i aria-hidden="true"></i><span>Music on</span></button><button class="motion-toggle" aria-label="Pause animations" aria-pressed="false"><span class="motion-icon">◉</span><span class="motion-label">Motion on</span></button><a class="resume-link" href="resume.html" target="_blank" rel="noopener">Résumé <span>↗</span></a><button class="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span></button></div>
   </header>
-  <nav id="mobile-menu" class="mobile-menu" aria-label="Mobile navigation" hidden><a href="#about">About <span>01</span></a><a href="#work">Work <span>02</span></a><a href="#journey">Journey <span>03</span></a><a href="#contact">Contact <span>04</span></a><a href="#game">Play <span>05</span></a><a href="resume.html" target="_blank" rel="noopener">Résumé ↗</a></nav>
+  <nav id="mobile-menu" class="mobile-menu" aria-label="Mobile navigation" hidden><a href="#about">About <span>01</span></a><a href="#work">Work <span>02</span></a><a href="#open-source">Open Source <span>02B</span></a><a href="#journey">Journey <span>03</span></a><a href="#contact">Contact <span>04</span></a><a href="#game">Play <span>05</span></a><a href="resume.html" target="_blank" rel="noopener">Résumé ↗</a></nav>
   <div id="sound-dock" hidden><button data-music aria-pressed="true" aria-label="Mute music"><i aria-hidden="true"></i><span>Music on</span></button></div>
   <main>
     <section id="home" class="hero" aria-labelledby="hero-title">
@@ -78,13 +78,52 @@
         <nav class="world-tabs" aria-label="Choose a project world"><button data-project-select="rfq" aria-pressed="true"><span>01</span> RFQ INTELLIGENCE</button><button data-project-select="shuttle" aria-pressed="false"><span>02</span> SHUTTLE TRACKER</button><button data-project-select="dsa" aria-pressed="false"><span>03</span> DSA MAPPER</button><button data-project-select="agent" aria-pressed="false"><span>04</span> COLLEGE ASSISTANT</button></nav><div class="chapter-progress" aria-hidden="true"><i></i></div>
       </div>
     </section>
+    <section id="open-source" aria-labelledby="oss-heading">
+      <div class="section-kicker"><span>02B &nbsp; / &nbsp; PUBLIC REPOSITORIES</span><a href="https://github.com/likithtech2006-pixel" target="_blank" rel="noopener">GITHUB &nbsp; ↗</a></div>
+      <div class="oss-layout">
+        <div class="oss-title">
+          <h2 id="oss-heading">Open<br><em>Source</em></h2>
+          <div class="oss-art" aria-hidden="true"><div class="oss-stack">
+            <i></i><i></i><i></i><i></i><i></i><b>〈 / 〉</b>
+          </div></div>
+        </div>
+        <div class="oss-list">
+          <h3>Applications</h3>
+          <article data-repo="glint"><small>01 &nbsp; / &nbsp; SWIFT</small><a href="https://github.com/likithtech2006-pixel/glint" target="_blank" rel="noopener">Glint <span>↗</span></a><p>Capture screenshots, record your screen and convert files offline from the macOS menu bar.</p></article>
+          <article data-repo="LR-Parser-Visualizer"><small>02 &nbsp; / &nbsp; JAVASCRIPT</small><a href="https://github.com/likithtech2006-pixel/LR-Parser-Visualizer" target="_blank" rel="noopener">LR Parser Visualizer <span>↗</span></a><p>Follow the steps an LR parser takes as it reads an input string.</p><a class="oss-demo" href="https://lr-parser-visualizer.vercel.app" target="_blank" rel="noopener">Live demo ↗</a></article>
+          <article data-repo="pii-sanitization-gateway"><small>03 &nbsp; / &nbsp; PYTHON</small><a href="https://github.com/likithtech2006-pixel/pii-sanitization-gateway" target="_blank" rel="noopener">PII Sanitization Gateway <span>↗</span></a><p>Detect and redact personal data in PDFs, Word documents and slide decks before sending them to AI tools.</p><a class="oss-demo" href="https://pii-sanitization-gateway.vercel.app" target="_blank" rel="noopener">Live demo ↗</a></article>
+          <h3>Claude Code skills</h3>
+          <article data-repo="skillbench"><small>04 &nbsp; / &nbsp; PYTHON</small><a href="https://github.com/likithtech2006-pixel/skillbench" target="_blank" rel="noopener">SkillBench <span>↗</span></a><p>Run the same tasks with and without a Claude Code skill to see how it affects the results.</p></article>
+          <article data-repo="launch-lab"><small>05 &nbsp; / &nbsp; PYTHON</small><a href="https://github.com/likithtech2006-pixel/launch-lab" target="_blank" rel="noopener">Launch Lab <span>↗</span></a><p>Test a clean install and simulate a first visit to your GitHub repository before launch.</p></article>
+        </div>
+      </div>
+    </section>
     <section id="architecture" class="world-chapter architecture-world section-dark" aria-labelledby="architecture-title">
       <div class="chapter-sticky">
-        <div class="section-kicker"><span>03 / UNDER THE SURFACE</span><span>SCROLL OR SELECT A LAYER</span></div>
-        <div class="architecture-heading"><h2 id="architecture-title">System architecture</h2><p>Select a project to explore how its layers work together.</p></div>
-        <div class="architecture-layout"><div class="world-view" data-world="architecture" role="img" aria-label="Four layers of the selected application"><span class="view-fallback">INTERFACE → SERVICES → DATA → INTELLIGENCE</span></div><div class="layer-descriptions" id="layer-descriptions"></div></div>
-        <div class="architecture-bottom"><label>EXPLORE A SYSTEM <select id="architecture-project" aria-label="Project architecture"><option value="rfq">RFQ Intelligence Platform</option><option value="shuttle">VIT Shuttle Tracker</option><option value="dsa">DSA Dependency Mapper</option><option value="agent">Smart College Assistant</option></select></label><button class="text-link" data-open-project="rfq" id="architecture-details">Read the case study ↗</button></div>
-        <div class="pipeline" aria-label="RFQ document processing workflow"><div><span>01</span> INGEST</div><i>→</i><div><span>02</span> EXTRACT</div><i>→</i><div><span>03</span> VALIDATE</div><i>→</i><div><span>04</span> COMPARE</div><i>→</i><div><span>05</span> ANALYSE</div></div><div class="chapter-progress" aria-hidden="true"><i></i></div>
+        <div class="systems-bar"><h2 id="architecture-title">03 &nbsp; / &nbsp; SYSTEM ARCHITECTURE</h2>
+          <nav id="architecture-project" aria-label="Project architecture"><button data-system="rfq">RFQ Intelligence</button><button data-system="shuttle">Shuttle Tracker</button><button data-system="dsa">DSA Mapper</button><button data-system="agent">College Assistant</button></nav>
+        </div>
+        <div class="systems-layout">
+          <div class="system-copy">
+            <div id="layer-caption"></div>
+            <h3 id="system-tech"></h3>
+            <p id="system-note"></p>
+            <div class="system-nav"><button id="prev-layer" aria-label="Previous layer">←</button><button id="next-layer" aria-label="Next layer">→</button><button id="architecture-details" data-open-project="rfq">View case study ↗</button></div>
+          </div>
+          <div class="flowfield">
+            <div class="signal-frame"><span>+ </span><span>SELECT A COMPONENT</span><span> +</span></div>
+            <div class="system-diagram">
+              <svg viewBox="0 0 600 400" class="connections" preserveAspectRatio="none" aria-hidden="true">
+                <defs><path id="circuit-path" d="M128 87 H200 Q224 87 224 111 V175 Q224 200 249 200 H351 Q376 200 376 175 V111 Q376 87 400 87 H472 M472 313 H400 Q376 313 376 289 V225 Q376 200 351 200 H249 Q224 200 224 225 V289 Q224 313 200 313 H128 M128 87 V313 M472 87 V313"/></defs>
+                <use href="#circuit-path"/><use href="#circuit-path" class="signal-pulses"/>
+              </svg>
+              <div id="flow-core" aria-hidden="true"><i></i><b></b></div>
+              <div id="layer-descriptions"></div>
+            </div>
+            <div class="signal-frame" aria-hidden="true"><span>+</span><span>+</span></div>
+          </div>
+        </div>
+        <div class="pipeline"></div><div class="chapter-progress" aria-hidden="true"><i></i></div>
       </div>
     </section>
     <section id="skills" class="world-chapter skills-world section-dark" aria-labelledby="skills-title">
@@ -111,18 +150,27 @@
       <div class="contact-details"><div><p>Have an idea, a challenge, or an opportunity?<br>I’d love to hear about it.</p><a class="email-link" href="mailto:likithtech2006@gmail.com">likithtech2006@gmail.com <span>↗</span></a><button class="copy-email">Copy email <span>⊕</span></button><span id="copy-status" role="status" aria-live="polite"></span></div><div class="social-links"><a href="https://www.linkedin.com/in/sai-likith-16568b374/" target="_blank" rel="noopener">LinkedIn <span>↗</span></a><a href="https://leetcode.com/u/sailikith_11/" target="_blank" rel="noopener">LeetCode <span>↗</span></a><a href="resume.html" target="_blank" rel="noopener">View résumé <span>↗</span></a></div></div>
     </section>
     <section id="game" aria-labelledby="game-heading">
-      <div id="island-preview" aria-hidden="true"></div>
-      <div class="section-kicker"><span>07 / BONUS LEVEL</span><span>CIRCUIT ISLAND &nbsp; ✳ &nbsp; 05 STOPS</span></div>
+      <div id="circuit-preview" aria-hidden="true"></div>
+      <div class="section-kicker"><span>07 / BONUS LEVEL</span><span>FOLIO CIRCUIT &nbsp; ✳ &nbsp; TIME TRIAL</span></div>
       <div class="game-invite">
         <h2 class="display" id="game-heading">WANT TO<br>PLAY MY<br><em>GAME?</em></h2>
-        <p>Pick a car and explore six islands. Collect stamps at my projects, launch off ramps and fly through sky rings.</p>
+        <p>Drive the circuit, explore my projects and visit the Open Source lab. Set a lap time for your country or take the scenic route by air.</p>
         <button id="play" aria-haspopup="dialog">Play my game <span>▶</span></button>
       </div>
       <footer><a class="wordmark" href="#home" aria-label="Back to top">SL<span>↗</span></a><span>© <span id="year">2026</span> PRATAP VEERA SAI LIKITH</span><a href="#home">BACK TO TOP ↑</a></footer>
     </section>
   </main>
-  <dialog data-lenis-prevent id="drive" aria-label="Circuit Island driving game">
+  <dialog data-lenis-prevent id="drive" aria-label="Folio Circuit driving game">
     <div id="terrain"></div>
+    <div id="circuit-load" hidden role="status">Loading Folio Circuit</div>
+    <button id="interact" hidden>Interact ↵</button>
+    <div id="browse" class="action-row" hidden><button data-circuit="ArrowLeft">← Prev</button><button data-circuit="Enter">Details</button><button data-circuit="ArrowRight">Next →</button><button data-circuit="Escape">Back</button></div>
+    <div id="racebar" class="action-row" hidden><output id="race-clock"></output><button data-circuit="KeyR">Restart race</button><button data-circuit="Escape">Leave race</button></div>
+    <dialog id="field-notes" data-lenis-prevent aria-labelledby="note-heading">
+      <small>PV SAI LIKITH &nbsp; / &nbsp; FOLIO CIRCUIT</small>
+      <h2 id="note-heading"></h2><div id="note-body"></div>
+      <button id="note-close" autofocus>Back to game →</button>
+    </dialog>
     <div class="drive-bar">
       <button id="exit-drive" aria-label="Exit game">← <span>Exit</span></button>
       <span id="stamps" role="status">0 / 5 stamps</span>
@@ -132,13 +180,22 @@
       <button id="restart">Reset</button>
       <button id="atlas" aria-pressed="false">Map</button>
     </div>
-    <div class="game-audio"><button data-music="game" aria-pressed="true" aria-label="Mute music"><i aria-hidden="true"></i><span>Music on</span></button><button id="effects" aria-pressed="true">SFX on</button></div>
-    <div id="pins"></div>
+    <div class="game-audio"><div id="angles" role="group" aria-label="Camera angles"><button id="camera-toggle" aria-label="Angles, switch camera">Angles</button><button id="cam-2d" aria-pressed="true">2D</button><button id="cam-3d" aria-pressed="false">3D</button></div><button data-music="game" aria-pressed="true" aria-label="Mute music"><i aria-hidden="true"></i><span>Music on</span></button><button id="effects" aria-pressed="true">SFX on</button></div>
+    <div id="atlas-cover"><canvas id="city-chart" width="1536" height="1536" aria-label="Folio Circuit map with the raceway and project stops"></canvas></div><div id="pins"></div>
     <div id="scoreboard"><span><b id="score">0</b> PTS</span><small id="record">BEST 0</small></div>
+    <button id="choose-country" aria-haspopup="dialog">Select country</button>
+    <dialog id="rankings" data-lenis-prevent aria-labelledby="rank-title">
+      <div class="rank-header"><div><small>PVSL &nbsp; / &nbsp; FOLIO CIRCUIT</small><h2 id="rank-title">Leaderboard</h2></div><button id="rank-close" aria-label="Close scores">✕</button></div>
+      <div id="rank-tabs"><button id="time-tab" aria-pressed="true">Lap times</button><button id="points-tab" aria-pressed="false">Points</button></div><div class="my-country"><div><span id="represent">Select a country</span><small id="local-best"></small></div><button id="publish-run" disabled>Post best score ↗</button></div>
+      <p id="rank-state" role="status"></p>
+      <form id="country-form"><input id="find-country" type="search" autocomplete="off" placeholder="Find a country or code" aria-label="Search countries" autofocus><button type="button" id="country-clear">All</button><button type="submit">Search</button></form>
+      <div class="rank-label"><span id="rank-scope"></span><button id="rank-refresh">↻ Refresh</button><span id="units">FASTEST LAP</span></div>
+      <div id="countries" role="group" aria-label="Select country"></div>
+    </dialog>
     <div id="award" role="status" hidden></div>
     <div id="location-tag"></div>
     <dialog id="drive-help" aria-labelledby="help-title" data-lenis-prevent>
-      <small>CIRCUIT ISLAND / DRIVER GUIDE</small><h2 id="help-title">Controls</h2>
+      <small>FOLIO CIRCUIT / DRIVER GUIDE</small><h2 id="help-title">Controls</h2>
       <dl>
         <dt>Drive / brake / reverse</dt><dd>W / S or ↑ / ↓</dd>
         <dt>Steer left / right</dt><dd>A / D or ← / →</dd>
@@ -148,24 +205,33 @@
         <dt>Fly forward / back</dt><dd>Shift + W / S</dd>
         <dt>Map · select a destination</dt><dd>M</dd>
         <dt>Garage · choose a car</dt><dd>G</dd>
+        <dt>2D overhead / 3D chase</dt><dd>V</dd>
+        <dt>Use a prompt / open link</dt><dd>Enter or tap</dd>
+        <dt>Browse displays / return</dt><dd>← → / Esc</dd>
+        <dt>Race restart / exit</dt><dd>R / Esc</dd>
+        <dt>Horn / brake</dt><dd>J / B</dd>
+        <dt>Boost on the circuit</dt><dd>Shift + W</dd>
+        <dt>Country scores</dt><dd>L</dd>
         <dt>Reset run</dt><dd>R</dd>
         <dt>Controls / close</dt><dd>H / Esc</dd>
         <dt>Exit game</dt><dd>Esc</dd>
       </dl>
       <p>On touchscreens, hold the arrows to drive. In flight, hold GO to move forward and use ↑ or ↓ for height. Music and SFX have separate switches.</p>
       <p>Drive through water, hit the letters or launch off the chevrons. Steer hard as you jump or hit TNT to flip the car. It pops upright automatically. Headlights turn on at dusk.</p>
+      <p>Press Enter at the raceway to start. Cross each checkpoint in order and return to the finish line. Open the leaderboard to see your best lap and post it for a country.</p>
+      <p class="credits">Game, vehicles and audio adapted from <a href="assets/folio/LICENSE.txt" target="_blank" rel="noopener">Bruno Simon’s Folio 2025 · MIT</a>.</p>
       <button id="resume-drive" autofocus>Back to the game →</button>
     </dialog>
     <dialog id="garage" aria-labelledby="garage-heading" data-lenis-prevent>
-      <div class="garage-header"><div><small>CIRCUIT ISLAND &nbsp; / &nbsp; 08 VEHICLES</small><h2 id="garage-heading">Choose your ride</h2></div><button id="cancel-garage" aria-label="Close garage">✕</button></div>
+      <div class="garage-header"><div><small>09 VEHICLES &nbsp; / &nbsp; FOLIO CIRCUIT</small><h2 id="garage-heading">Choose your ride</h2></div><button id="cancel-garage" aria-label="Close garage">✕</button></div>
       <div id="showroom"></div>
       <div id="vehicle-spec"></div>
       <div id="vehicle-list"></div>
       <button id="equip">Select car</button>
     </dialog>
-    <button id="mini-map" aria-label="Open island map"><canvas id="radar" width="240" height="240"></canvas><span id="speed"></span></button>
+    <button id="mini-map" aria-label="Open circuit map"><canvas id="radar" width="240" height="240"></canvas><span id="speed"></span></button>
     <div id="dash">
-      <div id="guide">Drive to the rings or choose a stop on the map</div>
+      <div id="guide">Choose a stop on the map</div>
       <div id="stop-info" hidden aria-live="polite"></div>
       <div id="controls"><span>WASD to drive · Space to jump · F to fly · M for map</span><span>Hold arrows to drive or choose a stop on the map</span></div>
     </div>

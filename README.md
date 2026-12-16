@@ -4,7 +4,7 @@ Open portfolio.html in a modern browser or run npm start and visit http://localh
 
 ## Editing and rebuilding
 
-Run npm ci, npm run build and npm run check, in that order. The production site is in dist/. The build also generates portfolio.html with embedded fonts, the cutout portrait and the main JavaScript modules. All primary scenes run offline. The optional Vanta NET background loads from jsDelivr when the particle chapter comes into view. To package it locally, run npm run vanta with registry access.
+Run npm ci, npm run build and npm run check, in that order. The production site is in dist/. The build also generates portfolio.html with embedded fonts, the cutout portrait and the main JavaScript modules. Run the game over HTTP using npm start or the hosted site. The optional Vanta NET background loads from jsDelivr when the particle chapter comes into view. To package it locally, run npm run vanta with registry access.
 
 - Edit biography, links and page structure in index.html, and the printable résumé in resume.html.
 - Edit project details in portfolio-data.js and the chapter text, skill links, architecture and pipelines in experience-model.js.
@@ -18,21 +18,17 @@ The original Web Audio score starts on the first click or keypress. Use the wave
 
 The name intro takes about 3.5 seconds. Skip switches immediately to the dotted title. Reduced motion bypasses the intro. The scroll-based highlights use 410 viewport height units and their buttons animate over 1.65 seconds.
 
-## Circuit Island
+## Folio Circuit
 
-The final section at #game loads an original WebGL driving game. The central island contains the five portfolio stops. Ten bridges connect it and the five surrounding districts. Use Map or the mini-map to travel directly to any destination.
+Use M for the map, G for the garage, V for the camera and F for flight. W and S adjust height. Hold Shift with W or S to fly forward or backward. On the ground, Shift boosts, J sounds the horn, B brakes and Space jumps. Enter uses the nearest prompt. Escape closes an active display or leaves a race. Select Exit to leave the game.
 
-- Drive with WASD or arrows. Space jumps. Choose Garage or press G to preview and select one of eight vehicles. Each has its own speed, acceleration, grip on dirt and steering.
-- Choose Fly or press F to deploy wings. W climbs, S descends, A and D steer. Hold Shift+W for level forward flight or Shift+S for reverse. Maximum height is 52 metres. Choose Land over open ground. On phones use GO to fly forward.
-- Drive over the yellow arrows on any of 50 ramps to earn 50 points at takeoff and 5 points per rounded metre on landing. Each of the 44 arcade TNT crates gives 125 points. Each of the 15 gold sky rings gives 300 points.
-- Visit an outer island on the ground for 200 points. Each portfolio stamp gives 250 points and completing the set adds a 500-point bonus. Reset clears the current run. Your best score and vehicle choice stay in this browser when local storage is available.
-- Press H for controls and R to reset. Drive through the PV SAI LIKITH sign for 25 points per letter. Jump at speed to roll, or steer hard at takeoff to land upside down and pop back up.
-- Drive through water at reduced speed. Headlights come on at dusk, 50 seconds into the 150-second day and night cycle.
-- M opens the map. Press Escape to leave the garage or game. Progress stays available until reload or reset.
+The nine rides share the supplied vehicle chassis, suspension, wheels and materials. The garage shows a rotating preview. The source for body kits and flight is in vehicles.js and arcade.js. The adapter under adaptation/ connects the engine to drive.js. The generated game in assets/folio is ready to deploy. To rebuild it after editing the adapter or vehicle files, extract the original supplied source to inputs/engine, install its locked dependencies there and run python3 adaptation/build.py from the project root before the normal build.
 
-The scene and landmarks use procedural geometry in island.js and districts.js. Vehicles are built in vehicles.js. arcade.js defines geography, flight and rewards. drive.js handles controls, navigation, game state and project interactions. The driving portfolio idea was inspired by Bruno Simon’s Folio 2025 (https://github.com/brunosimon/folio-2025). All game code and models are original to this project.
+Open the leaderboard with L. Country points sort highest first, and completed race times sort fastest first. Records are stored locally. Posting a result sends only a country code and points or milliseconds to the private Blob store via api/scores.js. These are client-reported, informal records. The static preview operates locally without a production store.
 
 ## Credits
+
+Folio Circuit adapts Bruno Simon’s Folio 2025 from the supplied archive under the MIT license in assets/folio/LICENSE.txt. See assets/folio/sounds/musics/license.md for the music license.
 
 The portrait and reference typography were supplied with the project. Three.js, Lenis, React, React DOM and Scheduler notices are in assets/vendor. GSAP and ScrollTrigger use the GSAP Standard License at https://gsap.com/standard-license/. Vanta NET is by Teng Bao, https://github.com/tengbao/vanta. The skill panel adapts the React Bits SpotlightCard interaction by David Haz, copyright 2026, under the MIT + Commons Clause terms at https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md.
 
