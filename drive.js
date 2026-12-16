@@ -64,7 +64,8 @@ export function mountDrive({lock,motion,sound}){
    if(!notes.open)notes.showModal();
    notes.scrollTop=0;el('note-close').focus({preventScroll:true});
  }
- el('note-close').onclick=()=>notes.close();
+ el('note-close').onclick=backToDrive;
+ notes.oncancel=e=>{e.preventDefault();backToDrive()};
  function action(type,value){
    if(!playing&&type!=='finish')return;
    if(type==='lap'){
@@ -123,21 +124,23 @@ export function mountDrive({lock,motion,sound}){
    if(cinema||race)held.delete('Space');
  }
  interact.onclick=()=>api?.key('Enter');
- for(const button of dialog.querySelectorAll('[data-circuit]'))button.onclick=()=>api?.key(button.dataset.circuit);
+ for(const button of dialog.querySelectorAll('[data-circuit]')){
+   button.onclick=button.dataset.circuit==='Escape'?backToDrive:()=>api?.key(button.dataset.circuit);
+ }
+ // A case study can sit over a 3D display. Dismiss both in one action.
+ function backToDrive(){
+   if(!notes.open&&!map&&!api?.cinema&&!api?.racing)return;
+   if(notes.open)notes.close();
+   if(map)setMap(false);
+   else if(api?.cinema||api?.racing)api.key('Escape');
+   restore();
+ }
  function handleNative(e,code){
    const enter=code==='Enter'||code==='NumpadEnter';
    if(enter){
      if(map&&e.target.closest?.('#pins button,#atlas'))return true;
      e.preventDefault();e.stopImmediatePropagation();
      if(!e.repeat&&!map&&(api?.prompt||api?.celebrating))api.key('Enter');
-     return true;
-   }
-   if(code==='Escape'){
-     e.preventDefault();e.stopImmediatePropagation();
-     if(e.repeat)return true;
-     if(map)setMap(false);
-     else if(api?.cinema||api?.racing)api.key('Escape');
-     else dialog.close();
      return true;
    }
    if(!api||map)return false;
@@ -341,7 +344,7 @@ export function mountDrive({lock,motion,sound}){
    enter();clear();dialog.focus({preventScroll:true});
  };
  el('exit-drive').onclick=()=>dialog.close();
- dialog.oncancel=e=>{e.preventDefault();if(map)setMap(false);else if(api?.cinema||api?.racing)api.key('Escape');else dialog.close()};
+ dialog.oncancel=e=>{e.preventDefault();if(!modal())backToDrive()};
  dialog.onclose=()=>{
    playing=false;if(api?.racing)api.key('Escape');
    if(api)api.paused=true;circuitAudio();sound.external(false);sound.game(false);clear();lock(false);
@@ -367,7 +370,18 @@ export function mountDrive({lock,motion,sound}){
    held.add(code);
  }
  function down(e){
-   if(!playing||notes.open||project.open||garage.open||board.open()||e.metaKey||e.ctrlKey||e.altKey)return;
+   if(!playing||e.metaKey||e.ctrlKey||e.altKey)return;
+   if(e.key==='Escape'||e.code==='Escape'){
+     e.preventDefault();e.stopImmediatePropagation();
+     if(e.repeat)return;
+     if(project.open)project.querySelector('.dialog-close').click();
+     else if(garage.open)garage.close();
+     else if(board.open())el('rank-close').click();
+     else if(help.open)help.close();
+     else backToDrive();
+     return;
+   }
+   if(notes.open||project.open||garage.open||board.open())return;
    const code=keys[e.code]||e.code;
    if(help.open){if(code==='KeyH'&&!e.repeat)help.close();return}
    if(handleNative(e,code))return;
