@@ -1,3 +1,5 @@
+import {flightKit} from './wings.js';
+import {advancePodium} from './race.js';
 import {Howler} from 'howler';
 import {Player} from './Game/Player.js';
 import * as T from 'three/webgpu';
@@ -42,6 +44,7 @@ export function connect(g){
  const paints=fleet.map(s=>s.id===8?vehicle.paints.choices.red:g.materials.createGradient('paint'+s.id,s.color,s.shade));
  const fit=bodyKits(original,vehicle.wheels.items.map(w=>w.container),paints,
    g.materials.createGradient('graphite',0x504962,0x181723),g.materials.getFromName('emissiveOrangeRadialGradient'));
+ const wings=flightKit(original,paints,g.materials.getFromName('graphite'),g.materials.getFromName('emissiveBlueRadialGradient'));
  let model=-1,heading=0,rolling=0,airborne=false,blend=0;
  const rotation=new T.Quaternion(),axis=new T.Vector3(0,1,0),cameraOffset=new T.Vector3();
  function dynamic(){
@@ -52,7 +55,7 @@ export function connect(g){
    body.setAngvel({x:0,y:0,z:0},true);
  }
  g.ticker.events.on('tick',()=>{
-   if((!api.p?.overhead||airborne)&&!api.cinema){g.fog.near.value=airborne?20:8;g.fog.far.value=airborne?50:32}
+   if((!api.p?.overhead||airborne)&&!api.cinema&&!api.celebrating){g.fog.near.value=airborne?20:8;g.fog.far.value=airborne?50:32}
  },11);
  const race=g.world.areas.circuit;
  const api=window.circuit={
@@ -70,6 +73,7 @@ export function connect(g){
    resume(){if(Howler.ctx?.state==='suspended')Howler.ctx.resume().catch(()=>{})},
    get cinema(){return g.inputs.filters.has('cinematic')},
    get racing(){return g.inputs.filters.has('racing')},
+   get celebrating(){return !!race.celebration},
    get raceTime(){return race.timer.running?Math.round(race.timer.elapsedTime*1000):null},
    get prompt(){
      if(api.cinema)return 'Open';
@@ -82,6 +86,10 @@ export function connect(g){
    },
    key(code){
      api.resume();
+     if(race.celebration){
+       if(code==='Escape'||code==='Enter')race.celebration.restore();
+       return;
+     }
      if(api.racing){
        if(code==='Escape')race.finish(true);
        else if(code==='KeyR'&&race.timer.running)race.restart();
@@ -165,6 +173,12 @@ export function connect(g){
  g.ticker.events.on('tick',()=>{
    if(!api.ready)return;
    const {p}=api,dt=g.ticker.delta;
+   wings(p,dt);
+   if(race.celebration){
+     if(g.view.camera.fov!==25){g.view.camera.fov=25;g.view.camera.updateProjectionMatrix()}
+     advancePodium(race,dt);
+     return;
+   }
    if(!airborne){
      p.x=v.position.x;p.z=v.position.z;p.y=Math.max(0,v.position.y-.98);
      p.a=Math.atan2(v.forward.x,-v.forward.z);

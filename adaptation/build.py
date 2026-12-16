@@ -84,8 +84,8 @@ s=s[:s.index('    finish(forced')] + '''    finish(forced = false)
     {
         if(this.state !== CircuitArea.STATE_RUNNING && !(forced && this.state === CircuitArea.STATE_STARTING))return
         this.state = CircuitArea.STATE_ENDING
-        returnToCircuit(this,forced,{pending:CircuitArea.STATE_PENDING,player:Player.STATE_DEFAULT},
-            ms=>window.circuit?.action('finish',ms))
+        returnToCircuit(this,forced,{pending:CircuitArea.STATE_PENDING,player:Player.STATE_DEFAULT,locked:Player.STATE_LOCKED},
+            (event,ms)=>window.circuit?.action(event,ms))
     }
 
 ''' +s[s.index('    update()',s.index('    finish(forced')):]
@@ -94,6 +94,11 @@ s=s.replace('checkpoint.reach()','{ checkpoint.reach(); if(this.state !== Circui
 s=s.replace('if(checkpoint !== this.checkpoints.target)','if(!this.timer.running || checkpoint !== this.checkpoints.target)')
 s=s.replace('this.game.player.state = Player.STATE_DEFAULT','if(this.state === CircuitArea.STATE_RUNNING)this.game.player.state = Player.STATE_DEFAULT')
 s=s.replace('this.state = CircuitArea.STATE_STARTING','this.game.view.focusPoint.isTracking=true; this.state = CircuitArea.STATE_STARTING')
+# The default respawn is several metres behind the start gate. Use one
+# native prompt for both the raceway spawn and the start gate.
+patch('Game/InteractivePoints.js','const isIn = itemDistance < 2.5',"const isIn = itemDistance < (item.text === 'Start race!' ? 8.5 : 2.5)")
+s=s.replace('if(!this.game.view.focusPoint.isTracking)', 'if(false)').replace('if(false)\n            {\n                gsap.delayedCall(2 + Math.random() * 3, () =>\n                {\n                    this.podium.popConfetti()\n                })\n            }','')
+s=s.replace('this.references.items.get(\'interactivePoint\')[0].position,',"this.game.respawns.getByName('circuit').position.clone().setY(2.6).add(new THREE.Vector3(1.5,0,-1.8)),")
 race.write_text("import {returnToCircuit} from '../../../race.js'\n"+s)
 patch('Game/Overlay.js','duration: 2, onComplete:', 'duration: .32, onComplete:')
 patch('Game/Overlay.js','duration: 4, onComplete:', 'duration: .48, onComplete:')
@@ -110,6 +115,7 @@ for file in (src/'Game').rglob('*.js'):
  assert 'window.open(' not in file.read_text(),file
 for path in ['arcade.js','vehicles.js']:
  (src/path).write_text((root/path).read_text().replace("'./assets/vendor/three.module.js'","'three/webgpu'"))
+shutil.copyfile('adaptation/wings.js',src/'wings.js')
 shutil.copyfile('adaptation/race.js',src/'race.js')
 shutil.copyfile('adaptation/connect.js',src/'connect.js')
 shutil.copyfile('adaptation/vite.config.js',engine/'vite.pvsl.js')

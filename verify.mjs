@@ -73,24 +73,31 @@ for(const hz of [30,60,144]){
  const p={x:0,y:0,z:0,a:0,v:0,vy:0,turn:0,targetY:3.6};
  const run=(sec,...keys)=>{for(let i=0;i<sec*hz;i++)fly(p,new Set(keys),1/hz)};
  run(6,'ArrowUp');assert.ok(p.y<=15.01&&p.y>14.9);
- run(2,'ArrowUp','ShiftLeft');assert.ok(p.z< -15&&p.z> -20&&p.v<=10);
+ run(2,'ArrowUp','ShiftLeft');assert.ok(p.z< -23&&p.z> -30&&p.v<=15);
  p.landing=true;run(6);assert.ok(p.y<.18);
 }
-const {returnToCircuit}=await import('./adaptation/race.js');
+const {returnToCircuit,advancePodium}=await import('./adaptation/race.js');
 for(const forced of [false,true]){
- let done=0,restored=0,terrain=false,road=true,player={state:2};
+ let done=0,recorded=0,confetti=0,cheers=0,restored=0,terrain=false,road=true,player={state:2};
  const noop=()=>{},copy={copy:noop},filters=new Set(['racing']);
  const race={game:{player,view:{focusPoint:{isTracking:false,position:copy,smoothedPosition:copy}},inputs:{filters},
    world:{floor:{physical:{body:{setEnabled:b=>terrain=b}}},explosiveCrates:{reset:noop}},
    respawns:{getByName:()=>({})},physicalVehicle:{moveTo:()=>restored++},weather:{override:{end:noop}},
    dayCycles:{override:{end:noop}},overlay:{hide:noop},achievements:{setProgress:noop}},
-   state:3,frustum:{},timer:{end:noop,group:{},elapsedTime:31.745},startAnimation:{timeline:{pause:noop}},
+   state:3,frustum:{},timer:{end:noop,group:{position:copy},elapsedTime:31.745},startAnimation:{timeline:{pause:noop}},
    checkpoints:{doorTarget:{mesh:{}},doorReached:{mesh:{}}},startingLights:{reset:noop},
    rails:{deactivate:noop},roadBody:{setEnabled:b=>road=b},bounds:{},menu:{racingButtons:{classList:{remove:noop}}},
-   interactivePoint:{show:noop},sounds:{finish:{play:noop},applause:{play:noop}}};
- returnToCircuit(race,forced,{player:1,pending:1},ms=>done=ms);
+   podium:{show:()=>{race.game.view.focusPoint.isTracking=false;confetti++},hide:noop,popConfetti:()=>confetti++},
+   interactivePoint:{show:noop},sounds:{finish:{play:noop},applause:{play:()=>cheers++}}};
+ returnToCircuit(race,forced,{player:1,pending:1,locked:2},(event,ms)=>{if(event==='lap')recorded=ms;else done=ms});
+ if(!forced){
+   assert.equal(done,0);assert.equal(recorded,31745);assert.equal(player.state,2);
+   assert.equal(confetti,1);assert.equal(race.game.view.focusPoint.isTracking,false);
+   advancePodium(race,2.1);assert.equal(confetti,2);assert.equal(cheers,1);
+   advancePodium(race,3.5);assert.equal(race.celebration,null);
+ }else assert.equal(confetti,0);
  assert.ok(terrain&&!road&&race.game.view.focusPoint.isTracking);
- assert.deepEqual([...filters],['wandering']);assert.equal(player.state,1);assert.equal(restored,1);
+ assert.deepEqual([...filters],['wandering']);assert.equal(player.state,1);assert.equal(restored,forced?1:2);
  assert.equal(done,forced?0:31745);
 }
 assert.doesNotMatch(html,/Iron Man|Circuit City/i);

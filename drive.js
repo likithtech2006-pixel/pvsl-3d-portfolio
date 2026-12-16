@@ -67,8 +67,11 @@ export function mountDrive({lock,motion,sound}){
  el('note-close').onclick=()=>notes.close();
  function action(type,value){
    if(!playing&&type!=='finish')return;
-   if(type==='finish'){
+   if(type==='lap'){
      clear();board.finish(value);award('Race complete · '+formatLap(value),1000,'finish');
+   }
+   if(type==='finish'){
+     clear();
      if(!playing)return;
      note('Lap complete','<strong>'+formatLap(value)+'</strong><p>Personal best &nbsp; '+formatLap(board.best())+'</p><p>Back at the raceway. Select a country to post your fastest lap.</p><button id="see-times">Leaderboard</button><button id="race-again">Race again</button>');
      el('see-times').onclick=()=>{notes.close();board.showTimes()};
@@ -111,12 +114,12 @@ export function mountDrive({lock,motion,sound}){
  function widget(){
    const cinema=!!(api?.cinema),race=!!(api?.racing);
    const prompt=!car.flying&&!car.landing&&!map?api?.prompt:'';
-   interact.hidden=!prompt||cinema;
+   interact.hidden=!prompt||cinema||prompt==='Start race!';
    if(prompt&&interact.textContent!==prompt+'  ↵')interact.textContent=prompt+'  ↵';
-   browse.hidden=!cinema;raceBar.hidden=!race;
+   browse.hidden=!cinema;raceBar.hidden=!race||api.celebrating;
    if(race)el('race-clock').textContent=api.raceTime==null?'Ready…':formatLap(api.raceTime);
    dialog.classList.toggle('in-gallery',cinema);
-   dialog.classList.toggle('in-race',race);
+   dialog.classList.toggle('in-race',race);dialog.classList.toggle('on-podium',!!api?.celebrating);
    if(cinema||race)held.delete('Space');
  }
  interact.onclick=()=>api?.key('Enter');
@@ -126,7 +129,7 @@ export function mountDrive({lock,motion,sound}){
    if(enter){
      if(map&&e.target.closest?.('#pins button,#atlas'))return true;
      e.preventDefault();e.stopImmediatePropagation();
-     if(!e.repeat&&!map&&api?.prompt)api.key('Enter');
+     if(!e.repeat&&!map&&(api?.prompt||api?.celebrating))api.key('Enter');
      return true;
    }
    if(code==='Escape'){
@@ -275,7 +278,7 @@ export function mountDrive({lock,motion,sound}){
    b.onclick=()=>selectVehicle(spec.id);el('vehicle-list').append(b);
  }
  const upcoming=document.createElement('button');upcoming.disabled=true;
- upcoming.innerHTML='<i></i><span>Upcoming<small>Special edition</small></span>';
+ upcoming.innerHTML='<i></i><span>Iron Man<small>Upcoming</small></span>';
  el('vehicle-list').append(upcoming);
  el('garage-open').onclick=()=>{
    setMap(false);clear();garage.showModal();
@@ -340,8 +343,8 @@ export function mountDrive({lock,motion,sound}){
  el('exit-drive').onclick=()=>dialog.close();
  dialog.oncancel=e=>{e.preventDefault();if(map)setMap(false);else if(api?.cinema||api?.racing)api.key('Escape');else dialog.close()};
  dialog.onclose=()=>{
-   if(api?.racing)api.key('Escape');
-   if(api)api.paused=true;playing=false;circuitAudio();sound.external(false);sound.game(false);clear();lock(false);
+   playing=false;if(api?.racing)api.key('Escape');
+   if(api)api.paused=true;circuitAudio();sound.external(false);sound.game(false);clear();lock(false);
    el('play').focus({preventScroll:true});
  };
  el('atlas').onclick=()=>setMap(!map);
