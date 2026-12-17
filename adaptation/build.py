@@ -34,7 +34,8 @@ patch('Game/Game.js','this.init()','this.init().catch(e=>{window.failure=String(
 patch('Game/Server.js',"localStorage.getItem('uuid')","'local'")
 patch('Game/Title.js',"'Bruno'","'PV Sai Likith'")
 area='Game/World/Areas/'
-patch(area+'SocialArea.js',"'OnlyFans'","'Fan club'")
+shutil.copyfile('adaptation/SocialArea.js',src/area/'SocialArea.js')
+patch('Game/Game.js','this.world.areas.social.fans.instancedGroup.needsUpdate = true','')
 patch(area+'CareerArea.js','this.year.start = 2008','this.year.start = 2024')
 patch(area+'CareerArea.js','Math.floor(this.year.offsetTarget)','Math.round(this.year.offsetTarget * 4 / this.year.size)')
 for name in ['Projects','Lab']:
@@ -48,7 +49,6 @@ patch('Game/Cycles/Cycles.js','this.newAbsoluteProgressBinding.update()', '''thi
 patch('Game/World/Areas/LabArea.js','resource.flipY = false','loadedTexture.flipY = false')
 patch('Game/World/Areas/ProjectsArea.js','resource.flipY = false','loadedTexture.flipY = false')
 patch('index.html','Three.js Journey','PV Sai Likith')
-patch('Game/World/Areas/SocialArea.js',"this.setOnlyFans()","")
 patch('Game/World/Areas/TimeMachineArea.js',"'Time Machine'","'Project archive'")
 patch('index.html','./fonts/nunito.woff2','./fonts/Pally-Medium.woff2')
 patch('index.html','./fonts/amatic.woff2','./fonts/Pally-Bold.woff2')
@@ -66,8 +66,6 @@ patch('Game/Audio.js','this.playlist.current.sound.play()',"""this.playlist.curr
 p=src/'Game/Audio.js'
 s=p.read_text()
 p.write_text(s[:s.index('        // From local storage')]+'    }\n\n'+s[s.index('    update()'):])
-patch('Game/World/Areas/SocialArea.js',"window.open(link.url, '_blank')","window.circuit?.action('contact',link.url)")
-patch('Game/World/Areas/SocialArea.js',"else(link.modal)","else if(link.modal)")
 patch('Game/World/Areas/TimeMachineArea.js',"window.open('https://2019.bruno-simon.com')","window.circuit?.action('archive')")
 patch('Game/World/Areas/LabArea.js',"window.open(this.navigation.current.url, '_blank')","window.circuit?.action('github',this.navigation.current.url)")
 patch('Game/World/Areas/ProjectsArea.js',"window.open(this.navigation.current.url, '_blank')","window.circuit?.action('project',this.navigation.index)")
