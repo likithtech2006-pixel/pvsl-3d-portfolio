@@ -42,7 +42,7 @@ export function mountDrive({lock,motion,sound}){
  iframe.allow='autoplay';iframe.title='PV Sai Likith · Folio Circuit';iframe.tabIndex=-1;
  iframe.className='folio-view';
  let started=0,api=null,requested=-1;
- const board=rankings({el,current:()=>car.score,display:(rows,online)=>api?.times(rows,online)});
+ const board=rankings({el,current:()=>car.score,racing:()=>!!api?.racing,display:(rows,online)=>api?.times(rows,online)});
  function modal(){return project.open||help.open||garage.open||board.open()||notes.open}
  const spawn=[
    ['career',26.3,9.6],['projects',35.8,17.6],['bridge',52.2,26.2],
@@ -68,13 +68,19 @@ export function mountDrive({lock,motion,sound}){
  notes.oncancel=e=>{e.preventDefault();backToDrive()};
  function action(type,value){
    if(!playing&&type!=='finish')return;
+   if(type==='race'){
+     if(board.selected())return true;
+     clear();
+     board.chooseForRace(()=>{if(playing&&!api.racing){clear();api.paused=false;api.restartRace()}});
+     return false;
+   }
    if(type==='lap'){
      clear();board.finish(value);award('Race complete · '+formatLap(value),1000,'finish');
    }
    if(type==='finish'){
      clear();
      if(!playing)return;
-     note('Lap complete','<strong>'+formatLap(value)+'</strong><p>Personal best &nbsp; '+formatLap(board.best())+'</p><p>Back at the raceway. Select a country to post your fastest lap.</p><button id="see-times">Leaderboard</button><button id="race-again">Race again</button>');
+     note('Lap complete','<strong>'+formatLap(value)+'</strong><p>Personal best &nbsp; '+formatLap(board.best())+'</p><p>Your fastest lap and highest score sync automatically.</p><button id="see-times">Leaderboard</button><button id="race-again">Race again</button>');
      el('see-times').onclick=()=>{notes.close();board.showTimes()};
      el('race-again').onclick=()=>{notes.close();api.restartRace()};
    }

@@ -13,9 +13,9 @@ export function ranked(scores,query='',time=false){
  .filter(c=>!term||clean(c.name).includes(term)||c.code.toLowerCase()===term||aliases[c.code]?.split(' ').includes(term))
  .sort((a,b)=>Number(exact(b))-Number(exact(a)));
 }
-export function rankings({el,current,display}){
- const modal=el('rankings'),list=el('countries'),input=el('find-country'),submit=el('publish-run'),status=el('rank-state');
- let time=true,bestLap=0;
+export function rankings({el,current,racing,display}){
+ const modal=el('rankings'),list=el('countries'),input=el('find-country'),status=el('rank-state');
+ let time=true,bestLap=0,startRace=null,retryTimer,retryDelay=4000;
  const laps={},world={};
  let local={},shared={},code='',online=false,pending=false,loaded=false;
  const read=(key,fallback)=>{try{return localStorage.getItem(key)||fallback}catch{return fallback}};
@@ -32,18 +32,40 @@ export function rankings({el,current,display}){
  }catch{}
  code=read('city-country','');
  if(!codes.includes(code))code='';
+ // Preserve the original country on each pending result, even across reloads.
+ const queue=new Map();
+ try{
+   for(const result of JSON.parse(read('circuit-outbox','[]'))){
+     if(validLap(result.code,result.lap))enqueue(result.code,'lap',result.lap);
+     else if(validScore(result.code,result.score))enqueue(result.code,'score',result.score);
+   }
+ }catch{}
+ function persist(){save('circuit-outbox',JSON.stringify([...queue.values()]))}
+ function enqueue(country,kind,value){
+   const key=country+':'+kind, previous=queue.get(key)?.[kind];
+   if(previous&&(kind==='lap'?previous<=value:previous>=value))return;
+   queue.set(key,{code:country,[kind]:value});
+ }
+ function syncBest(){
+   if(!code)return;
+   if(local[code]>(shared[code]||0))enqueue(code,'score',local[code]);
+   if(laps[code]<(world[code]||Infinity))enqueue(code,'lap',laps[code]);
+   persist();
+   if(queue.size&&!pending&&!retryTimer)refresh();
+ }
  function update(score){
    if(!code||!validScore(code,score)||score<=(local[code]||0))return;
    local[code]=score;save('city-records',JSON.stringify(local));
-   if(!online)billboard();
+   syncBest();
  }
  function remember(ms){
    if(!validLap(code,ms)||ms>=(laps[code]||Infinity))return;
    laps[code]=ms;save('circuit-times',JSON.stringify(laps));
  }
  function finish(ms){
+   if(!validLap(code,ms))return;
    if(!bestLap||ms<bestLap){bestLap=ms;save('personal-lap',String(ms))}
-   remember(ms);billboard();
+   remember(ms);syncBest();billboard();
  }
  function billboard(){
    const rows=ranked(online?world:laps,'',true).filter(c=>c.points).map(c=>[c.code,c.points]);
@@ -54,16 +76,18 @@ export function rankings({el,current,display}){
    const country=countries.find(c=>c.code===code);
    el('choose-country').textContent=country?country.flag+' '+code+' · Scores':'Select country';
    el('represent').textContent=country?country.flag+' '+country.name:'Select a country';
-   const mine=time?bestLap:local[code];
+   el('rank-title').textContent=startRace?'Choose your country':'Leaderboard';
+   const mine=time?laps[code]:local[code];
    const format=time?formatLap:fmt;
    const scores=time?(online?world:laps):(online?shared:local);
-   const better=time?mine<(world[code]||Infinity):mine>(shared[code]||0);
    el('time-tab').setAttribute('aria-pressed',String(time));
    el('points-tab').setAttribute('aria-pressed',String(!time));
    el('units').textContent=time?'FASTEST LAP':'BEST PTS';
    el('local-best').textContent='YOUR BEST   '+(mine?format(mine):'—');
-   submit.disabled=!online||pending||!code||!mine||!better;
-   submit.textContent=pending?'Connecting…':!online?'Local only':code&&mine&&!better?'Record up to date':time?'Post best lap ↗':'Post best score ↗';
+   status.textContent=startRace?'Select a country to start the race. Your best results will sync automatically.':
+     racing()?'Country selection is locked during the race.':
+     pending?'Syncing country records…':!online?'Saved on this device. World records will sync when you’re back online.':
+     'Best results sync automatically. Only the country code and points or lap time are shared.';
    el('rank-scope').textContent=online?'WORLD RECORDS':'ON THIS DEVICE';
    const rows=ranked(scores,input.value,time);
    list.replaceChildren();
@@ -71,7 +95,7 @@ export function rankings({el,current,display}){
    for(const c of rows){
      const row=document.createElement('button');row.type='button';
      row.setAttribute('aria-pressed',String(code===c.code));
-     row.dataset.code=c.code;
+     row.disabled=racing();row.dataset.code=c.code;
      for(const value of [c.rank?'#'+c.rank:'—',c.flag,c.name,c.points?format(c.points):'—']){
        const span=document.createElement('span');span.textContent=value;row.append(span);
      }
@@ -80,45 +104,78 @@ export function rankings({el,current,display}){
    list.append(fragment);
    if(!rows.length)list.textContent='No matching country. Try a name or a two-letter code.';
  }
- async function refresh(post=false){
-   if(pending)return;
+ async function request(result){
+   const response=await fetch('/api/scores',{
+     signal:AbortSignal.timeout(8500),
+     ...(result?{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(result)}:{})
+   });
+   if(!response.ok)throw Error('Leaderboard unavailable');
+   const {scores}=await response.json();
+   for(const c of codes){
+     if(validScore(c,scores[c]))shared[c]=Math.max(shared[c]||0,scores[c]);
+     if(validLap(c,scores.laps?.[c]))world[c]=Math.min(world[c]||Infinity,scores.laps[c]);
+   }
+   online=true;
+ }
+ async function refresh(){
+   if(pending||location.protocol==='file:')return;
+   clearTimeout(retryTimer);retryTimer=null;
    pending=true;
-   status.textContent=post?'Saving your record…':'Checking world scores…';render();
+   if(modal.open)render();
    try{
-     if(location.protocol==='file:')throw Error();
-     const response=await fetch('/api/scores',{signal:AbortSignal.timeout(8500),...(post?{
-       method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(time?{code,lap:bestLap}:{code,score:local[code]})
-     }:{})});
-     if(!response.ok)throw Error();
-     const {scores}=await response.json();
-     for(const c of codes)if(validScore(c,scores[c]))shared[c]=Math.max(shared[c]||0,scores[c]);
-     for(const c of codes)if(validLap(c,scores.laps?.[c]))world[c]=Math.min(world[c]||Infinity,scores.laps[c]);
-     online=true;
-     status.textContent=post?'Record submitted. Each country keeps its fastest lap and highest score.':'Choose a country to post your best. Only the country code and selected result are shared.';
+     if(!queue.size)await request();
+     // A score may improve while a previous request is still in flight.
+     while(queue.size){
+       const [key,result]=queue.entries().next().value;
+       const {code:country,lap,score}=result;
+       if(lap?lap<(world[country]||Infinity):score>(shared[country]||0))await request(result);
+       if(queue.get(key)===result)queue.delete(key);
+       persist();
+     }
+     retryDelay=4000;
    }catch{
      online=false;
-     status.textContent='World scores are unavailable. Scores are saved on this device. Use Refresh to retry.';
-   }finally{pending=false;render();billboard()}
+     if(queue.size){
+       retryTimer=setTimeout(refresh,retryDelay);
+       retryDelay=Math.min(retryDelay*2,60000);
+     }
+   }finally{
+     pending=false;
+     if(modal.open)render();
+     billboard();
+   }
  }
+ window.addEventListener('online',()=>{if(loaded)refresh()});
  list.onclick=e=>{
    const row=e.target.closest('[data-code]');
-   if(!row)return;
+   if(!row||racing())return;
+   const resume=startRace;
+   startRace=null;
+   const first=!code;
    code=row.dataset.code;save('city-country',code);
-   update(current());remember(bestLap);render();billboard();
-   list.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+   modal.close();
+   if(first)update(current());
+   el('choose-country').textContent=flag(code)+' '+code+' · Scores';
+   syncBest();billboard();
+   resume?.();
  };
  input.oninput=()=>{render();list.scrollTop=0};
  el('country-form').onsubmit=e=>{e.preventDefault();list.scrollTop=0;list.querySelector('button')?.focus()};
  el('country-clear').onclick=()=>{input.value='';input.oninput();input.focus()};
  el('rank-refresh').onclick=()=>refresh();
- submit.onclick=()=>refresh(true);
  function open(){
    input.value='';render();modal.showModal();list.scrollTop=0;refresh();
  }
  el('time-tab').onclick=()=>{time=true;render();list.scrollTop=0};
  el('points-tab').onclick=()=>{time=false;render();list.scrollTop=0};
  el('choose-country').onclick=open;
- el('rank-close').onclick=()=>modal.close();
+ el('rank-close').onclick=()=>{startRace=null;modal.close()};
+ modal.addEventListener('close',()=>{if(!modal.open)startRace=null});
  render();
- return {update,finish,billboard,best:()=>bestLap,showTimes(){time=true;open()},open:()=>modal.open,load(){if(!loaded){loaded=true;refresh()}}};
+ return {
+   update,finish,billboard,best:()=>bestLap,selected:()=>!!code,
+   chooseForRace(callback){if(!modal.open){startRace=callback;time=true;open()}},
+   showTimes(){time=true;open()},open:()=>modal.open,
+   load(){if(!loaded){loaded=true;syncBest();if(!pending)refresh()}}
+ };
 }

@@ -58,6 +58,12 @@ export function connect(g){
    if((!api.p?.overhead||airborne)&&!api.cinema&&!api.celebrating){g.fog.near.value=airborne?20:8;g.fog.far.value=airborne?50:32}
  },11);
  const race=g.world.areas.circuit;
+ // The gate, keyboard, touch prompt and retry button all reach this method.
+ const restart=race.restart.bind(race);
+ race.restart=()=>{
+   if(!api.ready||(!api.racing&&!api.action('race')))return;
+   restart();
+ };
  const api=window.circuit={
    fx:false,music:false,
    audio(enabled,fx,music){

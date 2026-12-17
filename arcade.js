@@ -23,7 +23,7 @@ export function fly(p,keys,dt){
  p.targetY=p.landing?0:clamp(p.targetY+(shift?0:throttle)*dt*4.2,1.6,15);
  p.vy+=(clamp((p.targetY-p.y)*3,-4.4,4.4)-p.vy)*ease(7);
  p.y=Math.max(0,p.y+p.vy*dt);
- p.v+=((p.landing?0:thrust*15)-p.v)*ease(p.landing?5:3);
+ p.v+=((p.landing?0:thrust*17)-p.v)*ease(p.landing?5:3);
  p.x=clamp(p.x+Math.sin(p.a)*dt*p.v,-94,94);
  p.z=clamp(p.z-Math.cos(p.a)*dt*p.v,-94,94);
 }

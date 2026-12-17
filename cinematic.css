@@ -505,8 +505,8 @@ dialog{max-width:920px;max-height:90svh;padding:0;overscroll-behavior:contain}
 #rankings #rank-close{border-radius:50%;width:40px;height:40px;padding:0}
 .my-country{border-top:1px solid #fff2;margin-top:14px;padding-top:16px}
 #represent{display:block;font-size:17px;font-weight:700;line-height:1.2}
-#rankings #publish-run,#country-form [type=submit]{background:var(--lime);color:var(--ink);white-space:nowrap}
-#rankings #publish-run:disabled{color:#bad1c3;background:#ffffff0d}
+#rankings #country-form [type=submit]{background:var(--lime);color:var(--ink);white-space:nowrap}
+#countries button:disabled{cursor:default}
 #rank-state{font-size:13px;line-height:1.42;margin:11px 0 16px;color:#b4cbbf}
 #country-form input{background:#0a1916;color:white;border-radius:8px;border:1px solid #ffffff2b;font:500 16px var(--sans);padding:11px 13px;flex:1;min-width:0;width:100%}
 #rankings #rank-refresh{margin-right:auto;font-size:11px;padding:8px 10px}

@@ -24,7 +24,7 @@ Use M for the map, G for the garage, V for the camera and F for flight. W and S 
 
 The nine rides share the supplied vehicle chassis, suspension, wheels and materials. The garage shows a rotating preview. The source for body kits and flight is in vehicles.js and arcade.js. The adapter under adaptation/ connects the engine to drive.js. The generated game in assets/folio is ready to deploy. To rebuild it after editing the adapter or vehicle files, extract the original supplied source to inputs/engine, install its locked dependencies there and run python3 adaptation/build.py from the project root before the normal build.
 
-Open the leaderboard with L. Country points sort highest first, and completed race times sort fastest first. Records are stored locally. Posting a result sends only a country code and points or milliseconds to the private Blob store via api/scores.js. These are client-reported, informal records. The static preview operates locally without a production store.
+Open the leaderboard with L. Country points sort highest first, and completed race times sort fastest first. Records are stored locally. Choosing a country starts a pending race. New records sync automatically with retries, sending only the selected country code and points or milliseconds to the private Blob store via api/scores.js. These are client-reported, informal records. The static preview operates locally without a production store.
 
 ## Credits
 

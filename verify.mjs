@@ -73,7 +73,7 @@ for(const hz of [30,60,144]){
  const p={x:0,y:0,z:0,a:0,v:0,vy:0,turn:0,targetY:3.6};
  const run=(sec,...keys)=>{for(let i=0;i<sec*hz;i++)fly(p,new Set(keys),1/hz)};
  run(6,'ArrowUp');assert.ok(p.y<=15.01&&p.y>14.9);
- run(2,'ArrowUp','ShiftLeft');assert.ok(p.z< -23&&p.z> -30&&p.v<=15);
+ run(2,'ArrowUp','ShiftLeft');assert.ok(p.z< -27&&p.z> -31&&p.v>16.9&&p.v<=17);
  p.landing=true;run(6);assert.ok(p.y<.18);
 }
 const {returnToCircuit,advancePodium}=await import('./adaptation/race.js');
