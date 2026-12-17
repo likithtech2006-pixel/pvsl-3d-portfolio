@@ -8,7 +8,7 @@ export const forms=[
  ['1,447','Unit tests across 49 suites','I tested quotation parsing, supplier comparisons and access controls for my manufacturing procurement platform.','RFQ platform','rfq','Testing'],
  ['5','Tools in one AI assistant','I connected LangChain and Ollama to five campus tools covering attendance, results, fee balances, hostel fees and library fines.','College assistant','agent','AI tools'],
  ['200+','LeetCode problems solved','I practise data structures and algorithms on LeetCode. I also built a visual map that shows which topics to learn first.','Dependency mapper','dsa','Practice'],
- ['8.9','CGPA out of 10','I study Computer Science with a specialisation in Information Security at VIT Vellore. My B.Tech runs from 2024 to 2028.','Education and research','#journey','Education']
+ ['9','CGPA out of 10','I study Computer Science with a specialisation in Information Security at VIT Vellore. My B.Tech runs from 2024 to 2028.','Education and research','#journey','Education']
 ];
 export const layers={
  rfq:[['INTERFACE','React + Three.js','Buyer, vendor, and admin workflows with an interactive STEP/CAD viewer.'],['SERVICES','Node.js + Express','93 REST endpoints, authentication, audit trails, and quotation workflows.'],['DATA','MongoDB + OCR','15 data models with document parsing, email ingestion, and deterministic validation.'],['INTELLIGENCE','LLM analyst','Account-scoped analysis and AI-assisted negotiation; deployed on AWS EC2.']],

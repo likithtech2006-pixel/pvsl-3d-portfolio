@@ -1,6 +1,7 @@
 import {flightKit} from './wings.js';
 import {advancePodium} from './race.js';
 import {Howler} from 'howler';
+import {InteractivePoints} from './Game/InteractivePoints.js';
 import {Player} from './Game/Player.js';
 import * as T from 'three/webgpu';
 import {TTFLoader} from 'three/addons/loaders/TTFLoader.js';
@@ -57,6 +58,14 @@ export function connect(g){
  g.ticker.events.on('tick',()=>{
    if((!api.p?.overhead||airborne)&&!api.cinema&&!api.celebrating){g.fog.near.value=airborne?20:8;g.fog.far.value=airborne?50:32}
  },11);
+ // Use the turnout outside the cookie stand, clear of its original prompt.
+ const lookout=g.respawns.getByName('cookie').position.clone();
+ lookout.y=1.55;
+ g.interactivePoints.create(lookout,'Views',InteractivePoints.ALIGN_RIGHT,
+   InteractivePoints.STATE_CONCEALED,()=>api.action('views'),
+   ()=>g.inputs.interactiveButtons.addItems(['interact']),
+   ()=>g.inputs.interactiveButtons.removeItems(['interact']),
+   ()=>g.inputs.interactiveButtons.removeItems(['interact']));
  const race=g.world.areas.circuit;
  // The gate, keyboard, touch prompt and retry button all reach this method.
  const restart=race.restart.bind(race);

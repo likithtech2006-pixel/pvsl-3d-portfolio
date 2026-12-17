@@ -39,3 +39,14 @@ if (location.hostname.endsWith('.vercel.app') && window === window.top) {
     if (!event.defaultPrevented) view(outbound.get(event.target.closest('a')?.href));
   });
 }
+
+// Count a visible production page load once. Opening a panel never adds a view.
+if(location.hostname==='pvsl-portfolio.vercel.app' && window===window.top){
+  function countLoad(){
+    if(document.visibilityState!=='visible')return;
+    document.removeEventListener('visibilitychange',countLoad);
+    window.portfolioLoad=fetch('/api/views',{method:'POST',headers:{'X-Portfolio-Load':'1'},keepalive:true}).catch(()=>null);
+  }
+  document.addEventListener('visibilitychange',countLoad);
+  countLoad();
+}

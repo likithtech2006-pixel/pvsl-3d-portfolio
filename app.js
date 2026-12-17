@@ -1,5 +1,7 @@
 import {projects} from './portfolio-data.js';
 import {layers,pipelines} from './experience-model.js';
+import {journey} from './journey.js';
+import {startIntro} from './dots.js';
 import {setupSound} from './sound.js';
 const $=s=>document.querySelector(s);
 const sound=setupSound();
@@ -9,17 +11,28 @@ const {gsap,ScrollTrigger,Lenis}=window;
 let lenis,effects,preview,visible=false;
 const stage=$('.hero-stage');
 new ResizeObserver(()=>stage.style.setProperty('--hero-h',stage.clientHeight+'px')).observe(stage);
-if(!motion.paused&&(!location.hash||location.hash==="#home")){
- document.documentElement.classList.add('active-intro');
- setTimeout(()=>document.documentElement.classList.remove('active-intro'),1500);
+const finishIntro=startIntro(stage,motion);
+const drawJourney=journey($('#journey-path'));
+
+// The top and bottom edges bow together as the card rolls past the camera.
+function bend(card,progress){
+ const distance=2*progress-1;
+ const depth=Math.min(1,Math.max(0,(Math.abs(distance)-.12)/.88));
+ if(!depth){
+   card.style.removeProperty('clip-path');
+   card.style.removeProperty('transform');
+   return;
+ }
+ const sign=Math.sign(distance),curve=depth*sign;
+ const edge=Array.from({length:29},(_,i)=>{
+   const x=i/28;
+   return [x*100,depth*9*(sign>0?4*x*(1-x):(2*x-1)**2)];
+ });
+ const top=edge.map(([x,y])=>x+'% '+y+'%');
+ const bottom=edge.reverse().map(([x,y])=>x+'% '+(100-depth*9+y)+'%');
+ card.style.clipPath='polygon('+top.concat(bottom).join(',')+')';
+ card.style.transform='rotateX('+(-curve*29)+'deg) scale('+(1-depth*.09)+')';
 }
-const portrait=$('.portrait-card');
-portrait.onpointermove=e=>{
- const r=portrait.getBoundingClientRect();
- portrait.style.setProperty('--x',e.clientX-r.left+'px');
- portrait.style.setProperty('--y',e.clientY-r.top+'px');
-};
-portrait.onpointerleave=()=>portrait.style.removeProperty('--x');
 function lock(on){
  document.body.classList.toggle('locked',on);
  if(on)lenis?.stop();else lenis?.start();
@@ -28,6 +41,8 @@ function configure(){
  document.body.classList.toggle('motion-paused',motion.paused);
  $('#motion').textContent=motion.paused?'Enable motion':'Pause motion';
  effects?.revert();
+ if(motion.paused)finishIntro();
+ document.body.classList.toggle("work-motion",!!(gsap&&ScrollTrigger&&!motion.paused));
  lenis?.destroy();lenis=null;
  if(visible)preview?.then(show=>show?.(8));
  if(motion.paused||!gsap||!ScrollTrigger)return;
@@ -38,15 +53,32 @@ function configure(){
  }
  effects=gsap.context(()=>{
    gsap.to('.hero-stage',{yPercent:16,scale:1.08,ease:'none',scrollTrigger:{trigger:'#home',start:'top top',end:'bottom top',scrub:true}});
-   const work=gsap.timeline({scrollTrigger:{trigger:'.portal',start:'center 58%',end:'bottom 14%',scrub:.5}});
-   work.to('.work-capsule span',{opacity:0,duration:.15}).to('.work-capsule',{scale:24,rotation:28,ease:'power2.in',duration:1},0);
-   for(const item of document.querySelectorAll('.proj-reel-item')){
-     gsap.fromTo(item.querySelector('button'),{rotationX:22,scale:.82},{rotationX:0,scale:1,transformOrigin:'50% 90%',scrollTrigger:{trigger:item,start:'top bottom',end:'center 60%',scrub:.55}});
+   // Pin the original capsule until it covers even the viewport corners.
+   // The final stretch holds solid black before the project track can enter.
+   const work=gsap.timeline({scrollTrigger:{trigger:'.work-entry',start:'top top',end:'bottom bottom',scrub:true,invalidateOnRefresh:true}});
+   work.to('.work-capsule span,.portal p',{opacity:0,duration:.18},0)
+     .to('.work-capsule',{scale:()=>1.04*Math.hypot(innerWidth,innerHeight)/$('.work-capsule').offsetWidth,
+       rotation:28,ease:'power2.in',duration:.87},0)
+     .to({},{duration:.13});
+   for(const card of document.querySelectorAll('.proj-reel-card')){
+     ScrollTrigger.create({trigger:card.parentElement,start:'top bottom',end:'bottom top',
+       onUpdate:self=>bend(card,self.progress),onRefresh:self=>bend(card,self.progress)});
+     gsap.fromTo(card.querySelector('.project-art'),{yPercent:-4},{yPercent:4,ease:'none',
+       scrollTrigger:{trigger:card.parentElement,start:'top bottom',end:'bottom top',scrub:true}});
    }
-   for(const line of document.querySelectorAll('.about-mline,.entry,.repositories article,.paper details')){
+   ScrollTrigger.create({trigger:'.journey-stage',start:'top bottom',end:'bottom top',
+     onRefresh:self=>drawJourney(self.progress),onUpdate:self=>drawJourney(self.progress)});
+   gsap.from('.oss-title',{yPercent:30,opacity:0,ease:'none',scrollTrigger:{trigger:'.oss-title',start:'top bottom',end:'top 67%',scrub:true}});
+   gsap.from('.repositories article',{y:65,rotationX:-14,opacity:0,stagger:.1,duration:.65,ease:'power2.out',
+     scrollTrigger:{trigger:'.repositories',start:'top 96%',once:true}});
+   for(const line of document.querySelectorAll('.about-mline,.entry,.paper details')){
      gsap.from(line,{y:28,opacity:0,duration:.65,ease:'power2.out',scrollTrigger:{trigger:line,start:'top 99%',once:true}});
    }
-   gsap.fromTo('.chess img',{yPercent:-8},{yPercent:8,ease:'none',scrollTrigger:{trigger:'.chess',start:'top bottom',end:'bottom top',scrub:true}});
+   gsap.from('.journey-intro',{xPercent:-8,opacity:0,scrollTrigger:{trigger:'.journey-stage',start:'top 94%',end:'top 50%',scrub:true}});
+   return ()=>{
+     for(const card of document.querySelectorAll('.proj-reel-card'))card.style.removeProperty('clip-path'),card.style.removeProperty('transform');
+     drawJourney(.48);
+   };
  });
 }
 configure();

@@ -13,7 +13,7 @@ for(const name of ['gsap','ScrollTrigger','lenis']){
 }
 html=html.replace('src="page-controls.js"','src="'+await data('page-controls.js','text/javascript')+'"');
 const imports={};
-const files=['app','experience-model','portfolio-data','spotlight','name','drive','arcade','assets/vendor/GLTFLoader','assets/vendor/SkeletonUtils','assets/vendor/BufferGeometryUtils','countries','rankings','vehicles','showroom','sound','hardware','particles','scene','assets/vendor/react','assets/vendor/three.core','assets/vendor/three.module'];
+const files=['app','dots','journey','experience-model','portfolio-data','spotlight','name','drive','arcade','assets/vendor/GLTFLoader','assets/vendor/SkeletonUtils','assets/vendor/BufferGeometryUtils','countries','rankings','vehicles','showroom','sound','hardware','particles','scene','assets/vendor/react','assets/vendor/three.core','assets/vendor/three.module'];
 for(const file of files){
  let script=await read(file+'.js');
  for(const dep of files)script=script.replaceAll("'./"+dep+".js'","'sl-"+dep+"'");
@@ -22,7 +22,7 @@ for(const file of files){
  imports['sl-'+file]='data:text/javascript;base64,'+Buffer.from(script).toString('base64');
 }
 html=html.replace('<script type="module" src="app.js"></script>',()=>'<script type="importmap">'+JSON.stringify({imports})+'</script><script type="module">import "sl-app"</script>');
-for(const [path,type] of [...['about-1','about-2','about-3','chess-showcase'].map(file=>['assets/editorial/'+file+'.jpg','image/jpeg']),['assets/sai-likith.webp','image/webp'],['assets/favicon.svg','image/svg+xml'],['assets/vendor/vanta.net.min.js','text/javascript']]){
+for(const [path,type] of [...['about-1','about-2','about-3'].map(file=>['assets/editorial/'+file+'.jpg','image/jpeg']),['assets/sai-likith.webp','image/webp'],['assets/favicon.svg','image/svg+xml'],['assets/vendor/vanta.net.min.js','text/javascript']]){
  if(html.includes(path))html=html.replace(path,await data(path,type));
 }
 await writeFile('portfolio.html',html);

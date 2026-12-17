@@ -4,6 +4,14 @@
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#d1d1d1">
   <meta name="vanta-net" content="https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.net.min.js">
+  <script>
+    try{
+      if ((!location.hash || location.hash==='#home') && !matchMedia('(prefers-reduced-motion: reduce)').matches && localStorage.getItem('portfolio-motion')!=='paused'){
+        document.documentElement.classList.add('waiting-for-dots');
+        setTimeout(()=>document.documentElement.classList.remove('waiting-for-dots'),6500);
+      }
+    }catch{}
+  </script>
   <title>Sai Likith — AI & Software Developer</title>
   <meta name="description" content="Pratap Veera Sai Likith — Computer Science student at VIT Vellore building AI agents, full-stack applications, and interactive experiences.">
   <meta property="og:title" content="Sai Likith — Ideas into impact."><meta property="og:description" content="Explore AI, software, and the work of Pratap Veera Sai Likith.">
@@ -20,7 +28,7 @@
 <link rel="stylesheet" href="frames.css">
 </head>
 <body>
-<div class="eye-preloader" aria-hidden="true"><div class="eye-curtain eye-curtain-top"></div><div class="eye-curtain eye-curtain-bottom"></div><div class="eye-preloader-stage"><svg class="eye-preloader-svg" viewBox="0 0 720 190" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="left-eye-clip"><path d="M58 98 C82 52, 146 44, 198 68 C218 78, 228 96, 224 106 C204 126, 152 134, 96 124 C74 120, 62 110, 58 98 Z"></path></clipPath><clipPath id="right-eye-clip"><path d="M496 106 C492 96, 502 78, 522 68 C574 44, 638 52, 662 98 C658 110, 646 120, 624 124 C568 134, 516 126, 496 106 Z"></path></clipPath></defs><g class="eye-group"><g clip-path="url(#left-eye-clip)"><rect x="40" y="30" width="205" height="125" fill="#FFFFFF"></rect><g><circle cx="142" cy="92" r="32" fill="#070707"></circle><circle cx="151" cy="84" r="3.2" fill="#FFFFFF"></circle><circle cx="138" cy="88" r="2.2" fill="#FFFFFF"></circle></g><rect x="40" y="18" width="205" height="78" fill="#000000"></rect><rect x="40" y="94" width="205" height="78" fill="#000000"></rect></g><path d="M54 98 C79 49, 148 41, 201 66 C219 75, 229 94, 225 107" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"></path><path d="M57 101 C64 117, 79 124, 102 128 C154 137, 203 128, 224 108" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"></path><path d="M66 119 C96 135, 148 139, 198 128" stroke="rgba(255,255,255,0.65)" stroke-width="1.5" stroke-linecap="round"></path><g><path d="M78 79 L76 89 M94 74 L93 84 M112 71 L111 81 M130 70 L130 80 M148 71 L149 81" stroke="#000000" stroke-width="2" stroke-linecap="round"></path></g></g><g class="eye-group"><g clip-path="url(#right-eye-clip)"><rect x="475" y="30" width="205" height="125" fill="#FFFFFF"></rect><g><circle cx="578" cy="92" r="32" fill="#070707"></circle><circle cx="587" cy="84" r="3.2" fill="#FFFFFF"></circle><circle cx="574" cy="88" r="2.2" fill="#FFFFFF"></circle></g><rect x="475" y="18" width="205" height="78" fill="#000000"></rect><rect x="475" y="94" width="205" height="78" fill="#000000"></rect></g><path d="M495 107 C491 94, 501 75, 519 66 C572 41, 641 49, 666 98" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"></path><path d="M496 108 C517 128, 566 137, 618 128 C641 124, 656 117, 663 101" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"></path><path d="M522 128 C572 139, 624 135, 654 119" stroke="rgba(255,255,255,0.65)" stroke-width="1.5" stroke-linecap="round"></path><g><path d="M572 71 L571 81 M590 70 L590 80 M608 71 L609 81 M626 74 L627 84 M642 79 L644 89" stroke="#000000" stroke-width="2" stroke-linecap="round"></path></g></g></svg></div></div>
+<div id="dot-intro" hidden><canvas aria-hidden="true"></canvas><button type="button">Skip intro ↗</button></div>
 <a class="skip-link" href="#work">Skip to work</a>
 <main>
   <section class="hero-viewport" id="home" aria-labelledby="identity">
@@ -31,7 +39,7 @@
         <a href="https://leetcode.com/u/sailikith_11/" target="_blank" rel="noopener">LeetCode ↗</a>
       </nav>
       <nav aria-label="Portfolio">
-        <a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a>
+        <a href="#work">Work</a><a href="#about">About</a><a href="#open-source">Open Source</a><a href="#contact">Contact</a>
         <a href="#game">Game</a><a class="cv" href="resume.html" target="_blank" rel="noopener">Résumé ↗</a>
       </nav>
     </header>
@@ -41,7 +49,6 @@
       <div class="pv-type" aria-hidden="true">PVSL</div>
       <div class="portrait-card">
         <img src="assets/sai-likith.webp" width="864" height="1152" fetchpriority="high" alt="Pratap Veera Sai Likith in a light hoodie and tinted glasses">
-        <div class="screenprint" aria-hidden="true"></div>
         <div class="pv-type trace" aria-hidden="true">PVSL</div>
       </div>
       <a class="caption-scroll" href="#work">SCROLL TO<br>EXPLORE THE<br>FRAMES ↓</a>
@@ -50,7 +57,12 @@
     <div class="frame-controls"><button data-music><i aria-hidden="true"></i><span>Play music</span></button><button id="motion" type="button">Pause motion</button></div>
   </section>
   <section id="work" aria-label="Selected work">
-    <div class="portal"><div class="work-capsule"><span>W<br>O<br>R<br>K</span></div><p>Selected projects &nbsp; / &nbsp; 2025–26</p></div>
+    <div class="work-entry">
+      <div class="portal">
+        <a class="work-capsule" href="#project-rfq" aria-label="Explore selected work"><span>W<br>O<br>R<br>K</span></a>
+        <p>Selected projects &nbsp; / &nbsp; 2025–26</p>
+      </div>
+    </div>
     <div class="proj-showcase-section"><div class="proj-reel-track">
       <article class="proj-reel-item" id="project-rfq"><button class="proj-reel-card" data-project-select="rfq" aria-haspopup="dialog">
         <span class="number">01 / 04</span><div class="project-art" aria-hidden="true"><div class="quote-art"><div class="quote-sheet"><b>RFQ / 01</b><hr>SUPPLIER COMPARISON<div class="bars"><i style="--bar:37%"></i><i style="--bar:55%"></i><i style="--bar:48%"></i><i style="--bar:86%"></i><i style="--bar:60%"></i><i style="--bar:95%"></i><i style="--bar:74%"></i><i style="--bar:67%"></i><i style="--bar:80%"></i></div></div><strong>RFQ.</strong></div></div>
@@ -81,34 +93,44 @@
       <p class="about-mline about-mline-2"><strong>algorithms.</strong></p>
     </div>
     <div class="biography"><p>I’m Pratap Veera Sai Likith, a Computer Science student at VIT Vellore. I specialise in Information Security and build web applications, mobile tools and AI agents.</p><p>My current project helps manufacturing teams compare supplier quotes. It reads the original documents, checks the extracted details and shows buyers how each offer differs.</p></div>
-    <div class="figures"><a data-form="0" href="#project-rfq"><strong>1,447</strong>Unit tests across 49 suites ↗</a><a data-form="1" href="#project-agent"><strong>5</strong>Tools in one AI assistant ↗</a><a data-form="2" href="#project-dsa"><strong>200+</strong>LeetCode problems solved ↗</a><a data-form="3" href="#journey"><strong>8.9</strong>CGPA out of 10 ↗</a></div>
+    <div class="figures"><a data-form="0" href="#project-rfq"><strong>1,447</strong>Unit tests across 49 suites ↗</a><a data-form="1" href="#project-agent"><strong>5</strong>Tools in one AI assistant ↗</a><a data-form="2" href="#project-dsa"><strong>200+</strong>LeetCode problems solved ↗</a><a data-form="3" href="#journey"><strong>9</strong>CGPA out of 10 ↗</a></div>
+  </section>
+  <section id="open-source" class="paper">
+    <div class="chapter"><h2>03 / Open Source</h2><a href="https://github.com/likithtech2006-pixel" target="_blank" rel="noopener">GitHub ↗</a></div>
+    <div class="oss-intro">
+      <p>I publish the tools I build so others can try them, read the code and make their own versions.</p>
+      <div><strong>Tools</strong><p>Capture a screen, step through a parser or redact a document.</p></div>
+      <div><strong>Claude Code skills</strong><p>Compare agent results and check how a project works on a fresh install.</p></div>
+    </div>
+    <div class="oss-title" aria-hidden="true">OPEN SOURCE</div>
+    <div class="repositories"><article data-repo="glint"><a href="https://github.com/likithtech2006-pixel/glint" target="_blank" rel="noopener">Glint <span>↗</span></a><small>01 &nbsp; / &nbsp; SWIFT</small><p>Capture screenshots, record your screen and convert files offline from the macOS menu bar.</p><svg class="oss-visual" viewBox="0 0 200 125" aria-hidden="true"><g stroke="white" stroke-width="3" fill="none"><rect x="45" y="23" width="110" height="80" rx="5"/><path d="M34 38V13H60 M140 13H166V38 M34 88V113H60 M140 113H166V88"/><circle cx="100" cy="63" r="22"/></g><circle cx="100" cy="63" r="14" fill="#e1ff80"/></svg></article>
+          <article data-repo="LR-Parser-Visualizer"><a href="https://github.com/likithtech2006-pixel/LR-Parser-Visualizer" target="_blank" rel="noopener">LR Parser Visualizer <span>↗</span></a><small>02 &nbsp; / &nbsp; JAVASCRIPT</small><p>Follow the steps an LR parser takes as it reads an input string.</p><a class="oss-demo" href="https://lr-parser-visualizer.vercel.app" target="_blank" rel="noopener">Live demo ↗</a><svg class="oss-visual" viewBox="0 0 200 125" aria-hidden="true"><path d="M48 96L77 61H127L155 96M77 61L100 22L127 61L104 96" fill="none" stroke="white" stroke-width="2"/><circle cx="48" cy="96" r="9" fill="white"/><circle cx="77" cy="61" r="9" fill="#93aaff"/><circle cx="127" cy="61" r="9" fill="#93aaff"/><circle cx="155" cy="96" r="9" fill="white"/><circle cx="100" cy="22" r="9" fill="#e1ff80"/><circle cx="104" cy="96" r="9" fill="white"/></svg></article>
+          <article data-repo="pii-sanitization-gateway"><a href="https://github.com/likithtech2006-pixel/pii-sanitization-gateway" target="_blank" rel="noopener">PII Sanitization Gateway <span>↗</span></a><small>03 &nbsp; / &nbsp; PYTHON</small><p>Detect and redact personal data in PDFs, Word documents and slide decks before sending them to AI tools.</p><a class="oss-demo" href="https://pii-sanitization-gateway.vercel.app" target="_blank" rel="noopener">Live demo ↗</a><svg class="oss-visual" viewBox="0 0 200 125" aria-hidden="true"><g transform="rotate(-9 100 63)"><rect x="60" y="12" width="80" height="102" fill="#faf5ec"/><path d="M70 32H105 M70 44H127 M70 82H114 M70 94H127" stroke="#999" stroke-width="3"/><path d="M70 56H103 M70 69H128" stroke="#161616" stroke-width="8"/></g><path d="M36 56H166" stroke="#d7ff46" stroke-width="2"/></svg></article>
+
+          <article data-repo="skillbench"><a href="https://github.com/likithtech2006-pixel/skillbench" target="_blank" rel="noopener">SkillBench <span>↗</span></a><small>04 &nbsp; / &nbsp; PYTHON</small><p>Run the same tasks with and without a Claude Code skill to see how it affects the results.</p><svg class="oss-visual" viewBox="0 0 200 125" aria-hidden="true"><path d="M47 101V72" stroke="white" stroke-width="10"/><path d="M60 101V51" stroke="#ff915b" stroke-width="10"/><path d="M77 101V63" stroke="white" stroke-width="10"/><path d="M90 101V38" stroke="#ff915b" stroke-width="10"/><path d="M107 101V42" stroke="white" stroke-width="10"/><path d="M120 101V16" stroke="#ff915b" stroke-width="10"/><path d="M137 101V58" stroke="white" stroke-width="10"/><path d="M150 101V24" stroke="#ff915b" stroke-width="10"/></svg></article>
+          <article data-repo="launch-lab"><a href="https://github.com/likithtech2006-pixel/launch-lab" target="_blank" rel="noopener">Launch Lab <span>↗</span></a><small>05 &nbsp; / &nbsp; PYTHON</small><p>Test a clean install and simulate a first visit to your GitHub repository before launch.</p><svg class="oss-visual" viewBox="0 0 200 125" aria-hidden="true"><ellipse cx="100" cy="62" rx="68" ry="25" transform="rotate(-22 100 62)" stroke="white" stroke-width="1.4" fill="none"/><ellipse cx="100" cy="62" rx="68" ry="25" transform="rotate(22 100 62)" stroke="white" stroke-width="1.4" fill="none"/><ellipse cx="100" cy="62" rx="44" ry="25" transform="rotate(90 100 62)" stroke="white" stroke-width="1.4" fill="none"/><circle cx="100" cy="62" r="12" fill="#e1ff80"/><circle cx="160" cy="38" r="5" fill="#ff915b"/></svg></article></div>
   </section>
   <section id="skills" class="paper">
-    <div class="chapter"><h2>03 / Technical skills</h2><span>Tools I use</span></div>
+    <div class="chapter"><h2>04 / Technical skills</h2><span>Tools I use</span></div>
     <details open><summary><small>01</small>Languages</summary><div class="tool-copy"><p>Languages I use to turn ideas into working software.</p><div><span>Python</span><span>JavaScript</span><span>Java</span><span>C / C++</span><span>SQL</span></div></div></details>
 <details><summary><small>02</small>AI & Intelligence</summary><div class="tool-copy"><p>Agents, language models, and document intelligence connected to practical tasks.</p><div><span>LangChain</span><span>Ollama</span><span>LLMs</span><span>OCR</span></div></div></details>
 <details><summary><small>03</small>Web & Mobile</summary><div class="tool-copy"><p>Interfaces, APIs, mobile experiences, and interactive 3D.</p><div><span>React</span><span>Node.js</span><span>Three.js</span><span>Flutter</span><span>HTML / CSS</span></div></div></details>
 <details><summary><small>04</small>Cloud & Data</summary><div class="tool-copy"><p>Deployment, persistence, and real-time data synchronisation.</p><div><span>AWS</span><span>MongoDB</span><span>Firebase</span><span>MySQL</span></div></div></details>
   </section>
-  <section id="open-source" class="paper">
-    <div class="chapter"><h2>04 / Open source</h2><a href="https://github.com/likithtech2006-pixel" target="_blank" rel="noopener">GitHub ↗</a></div>
-    <div class="repositories"><article data-repo="glint"><small>01 &nbsp; / &nbsp; SWIFT</small><a href="https://github.com/likithtech2006-pixel/glint" target="_blank" rel="noopener">Glint <span>↗</span></a><p>Capture screenshots, record your screen and convert files offline from the macOS menu bar.</p></article>
-          <article data-repo="LR-Parser-Visualizer"><small>02 &nbsp; / &nbsp; JAVASCRIPT</small><a href="https://github.com/likithtech2006-pixel/LR-Parser-Visualizer" target="_blank" rel="noopener">LR Parser Visualizer <span>↗</span></a><p>Follow the steps an LR parser takes as it reads an input string.</p><a class="oss-demo" href="https://lr-parser-visualizer.vercel.app" target="_blank" rel="noopener">Live demo ↗</a></article>
-          <article data-repo="pii-sanitization-gateway"><small>03 &nbsp; / &nbsp; PYTHON</small><a href="https://github.com/likithtech2006-pixel/pii-sanitization-gateway" target="_blank" rel="noopener">PII Sanitization Gateway <span>↗</span></a><p>Detect and redact personal data in PDFs, Word documents and slide decks before sending them to AI tools.</p><a class="oss-demo" href="https://pii-sanitization-gateway.vercel.app" target="_blank" rel="noopener">Live demo ↗</a></article>
-          <h3>Claude Code skills</h3>
-          <article data-repo="skillbench"><small>04 &nbsp; / &nbsp; PYTHON</small><a href="https://github.com/likithtech2006-pixel/skillbench" target="_blank" rel="noopener">SkillBench <span>↗</span></a><p>Run the same tasks with and without a Claude Code skill to see how it affects the results.</p></article>
-          <article data-repo="launch-lab"><small>05 &nbsp; / &nbsp; PYTHON</small><a href="https://github.com/likithtech2006-pixel/launch-lab" target="_blank" rel="noopener">Launch Lab <span>↗</span></a><p>Test a clean install and simulate a first visit to your GitHub repository before launch.</p></article></div>
-  </section>
   <section class="paper" id="journey">
     <div class="chapter"><h2>05 / Education &amp; experience</h2><a href="resume.html" target="_blank" rel="noopener">Full résumé ↗</a></div>
-    <div class="record-list"><article class="entry"><span class="timeline-date">2024 — 2028</span><span class="timeline-type">EDUCATION</span><h3>VIT, Vellore</h3><p>B.Tech in Computer Science & Engineering Specialisation in Information Security</p><span class="timeline-tag">8.9 / 10 CGPA</span></article>
-<article class="entry"><span class="timeline-date">JULY 2026</span><span class="timeline-type">EXPERIENCE</span><h3>Building Agents with Agentic AI</h3><p>IBM Career Education Program. Applied AI agent development, LLM workflows, prompt engineering, and automation — brought together in a Smart College Assistant.</p></article>
-<article class="entry"><span class="timeline-date">OCTOBER 2025</span><span class="timeline-type">RESEARCH</span><h3>Cybersecurity research</h3><p>Co-authored “A Comprehensive Survey on Cybersecurity Threats and Solutions” with Dr. V. Saravanan, published in IJRASET. Exploring AI-based threat detection and monitoring.</p></article></div>
+    <div class="journey-stage">
+      <div class="journey-intro"><h3>MY <br>JOURNEY</h3><p>From studying information security at VIT to building AI tools for students.</p></div>
+      <canvas id="journey-path" aria-hidden="true"></canvas>
+    </div>
+    <div class="record-list"><article class="entry"><span class="timeline-date">2024 — 2028</span><span class="timeline-type">EDUCATION</span><h3>VIT, Vellore</h3><p>B.Tech in Computer Science & Engineering Specialisation in Information Security</p><span class="timeline-tag">9 / 10 CGPA</span></article>
+<article class="entry"><span class="timeline-date">OCTOBER 2025</span><span class="timeline-type">RESEARCH</span><h3>Cybersecurity research</h3><p>Co-authored “A Comprehensive Survey on Cybersecurity Threats and Solutions” with Dr. V. Saravanan, published in IJRASET. Exploring AI-based threat detection and monitoring.</p></article>
+<article class="entry"><span class="timeline-date">JULY 2026</span><span class="timeline-type">EXPERIENCE</span><h3>Building Agents with Agentic AI</h3><p>IBM Career Education Program. Applied AI agent development, LLM workflows, prompt engineering, and automation — brought together in a Smart College Assistant.</p></article></div>
     <div class="badges"><a href="https://www.credly.com/badges/3c56628b-c85d-48b4-bcf5-0c8470fa8810/public_url" target="_blank" rel="noopener"><span class="cert-icon">aws</span><span>AWS Certified <b>Cloud Practitioner</b></span><span>↗</span></a><a href="https://www.skills.google/public_profiles/cc654818-2c60-4340-9e1d-06637f87ebfa/badges/26167973" target="_blank" rel="noopener"><span class="cert-icon google-icon">G</span><span>Google Cloud Arcade <b>Base Camp Badge</b></span><span>↗</span></a></div>
   </section>
   <section id="contact" class="paper">
     <div class="chapter"><h2>06 / Contact</h2><span>Vellore, India</span></div>
-    <div class="chess"><img src="assets/editorial/chess-showcase.jpg" alt="" loading="lazy"><div><h2>Let’s talk.</h2><a href="mailto:likithtech2006@gmail.com">likithtech2006@gmail.com ↗</a></div></div>
+    <div class="reach"><h2>Let’s talk.</h2><a href="mailto:likithtech2006@gmail.com">likithtech2006@gmail.com ↗</a></div>
     <div class="endlinks"><a href="https://github.com/likithtech2006-pixel">GitHub ↗</a><a href="https://www.linkedin.com/in/sai-likith-16568b374/">LinkedIn ↗</a><a href="https://leetcode.com/u/sailikith_11/">LeetCode ↗</a><a href="resume.html">Résumé ↗</a></div>
     <div class="signature" aria-hidden="true">SAI LIKITH</div>
   </section>

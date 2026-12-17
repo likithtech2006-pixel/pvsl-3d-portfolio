@@ -47,9 +47,9 @@ export function mountDrive({lock,motion,sound}){
  const spawn=[
    ['career',26.3,9.6],['projects',35.8,17.6],['bridge',52.2,26.2],
    ['behindTheScene',48.8,-11.5],['achievements',70,20.4],['circuit',-13.7,14.7],
-   ['social',25.7,-14.5],['bowling',21.3,62.2],['landing',39.5,37.8],['timeMachine',-56.5,-64.7],['lab',17.9,18.8]
+   ['social',25.7,-14.5],['bowling',21.3,62.2],['landing',39.5,37.8],['timeMachine',-56.5,-64.7],['lab',17.9,18.8],['cookie',15.64,36.38]
  ];
- const mapNames=['VIT • Profile','RFQ Lab','Shuttle','DSA Map','Assistant','Raceway','Contact','Bowling','PV Sai Likith','Archive','Open Source'];
+ const mapNames=['VIT • Profile','RFQ Lab','Shuttle','DSA Map','Assistant','Raceway','Contact','Bowling','PV Sai Likith','Archive','Open Source','Views'];
  const plans=[];
  const repoLinks=Array.from(document.querySelectorAll('[data-repo] > a:first-of-type'),a=>a.outerHTML).join('');
  function showLab(){
@@ -84,6 +84,17 @@ export function mountDrive({lock,motion,sound}){
      el('see-times').onclick=()=>{notes.close();board.showTimes()};
      el('race-again').onclick=()=>{notes.close();api.restartRace()};
    }
+   if(type==='views'){
+     note('Portfolio views','<strong id="view-count" role="status">Loading…</strong><p>Page loads since the Views stop opened. Reloads count, too.</p>');
+     const count=el('view-count');
+     Promise.resolve(window.portfolioLoad).then(()=>fetch('/api/views')).then(response=>{
+       if(!response.ok)throw Error();
+       return response.json();
+     }).then(({total})=>{
+       if(!Number.isSafeInteger(total))throw Error();
+       count.textContent=total.toLocaleString('en-IN');
+     }).catch(()=>{count.textContent='View count unavailable'});
+   }
    if(type==='map')setMap(true);
    if(type==='controls')el('how-to').click();
    if(type==='music'&&!sound.prefs.game)dialog.querySelector('[data-music]').click();
@@ -106,7 +117,7 @@ export function mountDrive({lock,motion,sound}){
    if(type==='archive'||type==='behind'){
      note(type==='archive'?'Project archive':'System architecture',projectKeys.map((key,i)=>'<button data-case="'+i+'">'+projects[key].title+'</button><p>'+layers[key].map(l=>l[1]).join(' → ')+'</p>').join(''));
    }
-   if(type==='profile'||type==='achievements')note(type==='profile'?'Pratap Veera Sai Likith':'Milestones','<p>B.Tech in Computer Science and Engineering, specialising in Information Security at VIT Vellore, 2024–2028. CGPA 8.9/10.</p><p>AWS Certified Cloud Practitioner · 200+ LeetCode problems solved · Co-author of a research survey on cybersecurity threats and solutions.</p><p>I build AI agents, web platforms and real-time mobile apps.</p>'+contact);
+   if(type==='profile'||type==='achievements')note(type==='profile'?'Pratap Veera Sai Likith':'Milestones','<p>B.Tech in Computer Science and Engineering, specialising in Information Security at VIT Vellore, 2024–2028. CGPA 9/10.</p><p>AWS Certified Cloud Practitioner · 200+ LeetCode problems solved · Co-author of a research survey on cybersecurity threats and solutions.</p><p>I build AI agents, web platforms and real-time mobile apps.</p>'+contact);
  }
  dialog.addEventListener('click',e=>{
    const b=e.target.closest('[data-case]');
@@ -435,7 +446,7 @@ export function mountDrive({lock,motion,sound}){
          if(map){
            const rect=overlay.getBoundingClientRect(),[,u,v]=spawn[i];
            const small=w<760||h<650;
-           const offsets=[[0,-5],[0,18],[27,20],[0,0],[45,2],[0,0],[0,0],[0,0],[0,15],[0,0],[-26,-1]][i];
+           const offsets=[[0,-5],[0,18],[27,20],[0,0],[45,2],[0,0],[0,0],[0,0],[0,15],[0,0],[-26,-1],[-30,10]][i];
            const x=small?w/2+(i%3-1)*Math.min(108,w*.30):rect.left+rect.width*(.5+u/192)+offsets[0];
            const y=small?h-153+Math.floor(i/3)*33:rect.top+rect.height*(.5+v/192)-3+offsets[1];
            button.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-100%)';
