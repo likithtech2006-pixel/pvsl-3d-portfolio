@@ -33,13 +33,13 @@ export async function showroom(host,motion){
  const ring=new T.Mesh(new T.TorusGeometry(2.27,.012,8,96),new T.MeshBasicMaterial({color:0xd6ff53}));
  ring.rotation.x=Math.PI/2;scene.add(ring);
  renderer.setPixelRatio(Math.min(devicePixelRatio,2));host.replaceChildren(renderer.domElement);
- let angle=.76,last=0,frame,drag=null;
+ let angle=.76,last=0,frame,drag=null,width=0,height=0;
  function draw(t){
    frame=0;
    const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;
    if(!motion.paused&&drag===null)angle+=Math.min(.05,(t-last)/1000)*.32;
    last=t;
-   if(renderer.domElement.clientWidth!==w||renderer.domElement.clientHeight!==h)renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();
+   if(width!==w||height!==h){width=w;height=h;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
    const d=Math.max(6.25,8.9/camera.aspect);
    camera.position.set(Math.cos(angle)*d,1+d*.41,Math.sin(angle)*d);camera.lookAt(0,.84,0);
    renderer.render(scene,camera);
