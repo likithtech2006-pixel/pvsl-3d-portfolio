@@ -22,7 +22,7 @@ for(const file of files){
  imports['sl-'+file]='data:text/javascript;base64,'+Buffer.from(script).toString('base64');
 }
 html=html.replace('<script type="module" src="app.js"></script>',()=>'<script type="importmap">'+JSON.stringify({imports})+'</script><script type="module">import "sl-app"</script>');
-for(const [path,type] of [['assets/portrait-cutout.png','image/png'],['assets/favicon.svg','image/svg+xml'],['assets/vendor/vanta.net.min.js','text/javascript']]){
+for(const [path,type] of [['assets/sai-likith.webp','image/webp'],['assets/favicon.svg','image/svg+xml'],['assets/vendor/vanta.net.min.js','text/javascript']]){
  if(html.includes(path))html=html.replace(path,await data(path,type));
 }
 await writeFile('portfolio.html',html);

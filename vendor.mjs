@@ -1,5 +1,6 @@
 import {readFile, writeFile, copyFile} from 'node:fs/promises';
 const dest='assets/vendor/';
+await copyFile('node_modules/@vercel/analytics/dist/index.mjs',dest+'analytics.js');
 for (const file of ['gsap/dist/gsap.min.js','gsap/dist/ScrollTrigger.min.js','lenis/dist/lenis.min.js','lenis/dist/lenis.css']) {
   await copyFile('node_modules/'+file,dest+file.split('/').pop());
 }

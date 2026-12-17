@@ -187,7 +187,8 @@ function openProject(key,button=$('.portal-trigger')){
  <div class="case-layers">${layers[key].map(([type,tech])=>'<p>'+type+'<strong>'+tech+'</strong></p>').join('')}</div>
  <p class="dialog-foot"><a href="mailto:likithtech2006@gmail.com?subject=${encodeURIComponent(data.title)}">Discuss this project ↗</a></p>`;
  const r=button.getBoundingClientRect();
- lock(true);dialog.showModal();dialog.scrollTop=0;engine?.setDialog(true);
+ lock(true);dialog.showModal();dialog.scrollTop=0;
+ window.portfolioView?.(key);engine?.setDialog(true);
  $('.dialog-close').focus({preventScroll:true});
  if(!motion.paused){
    gsap.fromTo(dialog,{opacity:0,scale:.64,transformOrigin:(r.left+r.width/2-dialog.offsetLeft)+'px '+(r.top-dialog.offsetTop)+'px',clipPath:'circle(8% at 50% 28%)'},

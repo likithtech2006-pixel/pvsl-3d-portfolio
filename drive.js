@@ -89,10 +89,12 @@ export function mountDrive({lock,motion,sound}){
    }
    if(type==='github'||type==='opensource'){
      const repos=Array.from(document.querySelectorAll('[data-repo]')).filter(r=>!value||r.querySelector('a').href===value);
+     if(repos.length===1)window.portfolioView?.(repos[0].dataset.repo);
      note('Open Source',repos.map(r=>'<p>'+r.querySelector('a').outerHTML+'</p><p>'+r.querySelector('p').textContent+'</p>').join('')||repoLinks);
    }
    if(type==='project'){
      const id=projectKeys[value],data=projects[id];if(!data)return;
+     window.portfolioView?.(id);
      note(data.title,'<p>'+data.summary+'</p>'+data.bullets.map(b=>'<p>'+b+'</p>').join('')+(id==='dsa'?'<a href="https://github.com/likithtech2006-pixel/knowledge-dependency-mapper" target="_blank" rel="noopener">GitHub ↗</a>':''));
    }
    if(type==='archive'||type==='behind'){
